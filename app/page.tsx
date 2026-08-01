@@ -26,18 +26,38 @@ type Expense = {
   value: number;
 };
 
-type CompanyReport = {
-  id: string;
-  companyId: "msft" | "nvda" | "goog";
-  mode: "quarterly" | "annual";
+const COMPANY_IDS = [
+  "msft",
+  "aapl",
+  "nvda",
+  "goog",
+  "amzn",
+  "meta",
+  "tsla",
+  "tsm",
+  "avgo",
+  "intc",
+  "amd",
+  "brk",
+] as const;
+
+type CompanyId = (typeof COMPANY_IDS)[number];
+
+type CompanyProfile = {
+  companyId: CompanyId;
   name: string;
   ticker: string;
-  logo: string;
+  logo?: string;
+  unit: string;
+  accent: string;
+};
+
+type CompanyReport = CompanyProfile & {
+  id: string;
+  mode: "quarterly" | "annual";
   period: string;
   endDate: string;
   cutoff: string;
-  unit: string;
-  accent: string;
   trendKind: "stacked" | "lines";
   trendTitle: string;
   selectedTrendIndex?: number;
@@ -97,17 +117,18 @@ type AnnualRecord = {
 };
 
 type AnnualCompany = {
-  id: "msft" | "nvda" | "goog";
+  id: CompanyId;
   name: string;
   ticker: string;
   cik: string;
+  currency?: "USD" | "TWD";
   records: AnnualRecord[];
 };
 
 type AnnualFinancials = {
   snapshot: string;
   methodology: string;
-  companies: Record<"msft" | "nvda" | "goog", AnnualCompany>;
+  companies: Record<CompanyId, AnnualCompany>;
 };
 
 const ANNUAL_FINANCIALS = annualFinancialsJson as AnnualFinancials;
@@ -120,17 +141,18 @@ type QuarterlyRecord = AnnualRecord & {
 };
 
 type QuarterlyCompany = {
-  id: "msft" | "nvda" | "goog";
+  id: CompanyId;
   name: string;
   ticker: string;
   cik: string;
+  currency?: "USD" | "TWD";
   records: QuarterlyRecord[];
 };
 
 type QuarterlyFinancials = {
   snapshot: string;
   methodology: string;
-  companies: Record<"msft" | "nvda" | "goog", QuarterlyCompany>;
+  companies: Record<CompanyId, QuarterlyCompany>;
 };
 
 const QUARTERLY_FINANCIALS =
@@ -299,6 +321,21 @@ const REPORTS: CompanyReport[] = [
   },
 ];
 
+const COMPANY_PROFILES: CompanyProfile[] = [
+  REPORTS[0],
+  { companyId: "aapl", name: "苹果", ticker: "AAPL", unit: "十亿美元", accent: "#1d252c" },
+  REPORTS[1],
+  REPORTS[2],
+  { companyId: "amzn", name: "亚马逊", ticker: "AMZN", unit: "十亿美元", accent: "#c46a14" },
+  { companyId: "meta", name: "Meta", ticker: "META", unit: "十亿美元", accent: "#1c6fb8" },
+  { companyId: "tsla", name: "特斯拉", ticker: "TSLA", unit: "十亿美元", accent: "#b62f33" },
+  { companyId: "tsm", name: "台积电", ticker: "TSM", unit: "十亿新台币", accent: "#8e2230" },
+  { companyId: "avgo", name: "博通", ticker: "AVGO", unit: "十亿美元", accent: "#7d3155" },
+  { companyId: "intc", name: "英特尔", ticker: "INTC", unit: "十亿美元", accent: "#176b9a" },
+  { companyId: "amd", name: "AMD", ticker: "AMD", unit: "十亿美元", accent: "#8d2c37" },
+  { companyId: "brk", name: "伯克希尔", ticker: "BRK.B", unit: "十亿美元", accent: "#47644d" },
+];
+
 const ANNUAL_METRICS: Segment[] = [
   { name: "营收", color: "#1677aa" },
   { name: "毛利润", color: "#63a83d" },
@@ -306,10 +343,62 @@ const ANNUAL_METRICS: Segment[] = [
   { name: "净利润", color: "#d49121" },
 ];
 
-const STOCK_ANALYSIS_URLS: Record<CompanyReport["companyId"], string> = {
+const BERKSHIRE_METRICS: Segment[] = [
+  { name: "合同营收", color: "#1677aa" },
+  { name: "税前利润", color: "#63a83d" },
+  { name: "所得税", color: "#15956a" },
+  { name: "净利润", color: "#d49121" },
+];
+
+function metricsForCompany(companyId: CompanyId) {
+  return companyId === "brk" ? BERKSHIRE_METRICS : ANNUAL_METRICS;
+}
+
+function trendValues(companyId: CompanyId, record: AnnualRecord) {
+  return companyId === "brk"
+    ? [
+        record.revenue,
+        record.operatingIncome + record.otherIncome,
+        record.incomeTax,
+        record.netIncome,
+      ]
+    : [
+        record.revenue,
+        record.grossProfit,
+        record.operatingIncome,
+        record.netIncome,
+      ];
+}
+
+function flowRecord(companyId: CompanyId, record: AnnualRecord) {
+  if (companyId !== "brk") return record;
+  const pretaxIncome =
+    Math.round((record.operatingIncome + record.otherIncome) * 1000) / 1000;
+  return {
+    ...record,
+    costRevenue:
+      Math.round((record.revenue - pretaxIncome) * 1000) / 1000,
+    grossProfit: pretaxIncome,
+    operatingExpenses: 0,
+    expenses: [],
+    operatingIncome: pretaxIncome,
+    otherIncome: 0,
+  };
+}
+
+const STOCK_ANALYSIS_URLS: Record<CompanyId, string> = {
   msft: "https://stockanalysis.com/stocks/msft/financials/",
+  aapl: "https://stockanalysis.com/stocks/aapl/financials/",
   nvda: "https://stockanalysis.com/stocks/nvda/financials/",
   goog: "https://stockanalysis.com/stocks/googl/financials/",
+  amzn: "https://stockanalysis.com/stocks/amzn/financials/",
+  meta: "https://stockanalysis.com/stocks/meta/financials/",
+  tsla: "https://stockanalysis.com/stocks/tsla/financials/",
+  tsm: "https://stockanalysis.com/stocks/tsm/financials/",
+  avgo: "https://stockanalysis.com/stocks/avgo/financials/",
+  intc: "https://stockanalysis.com/stocks/intc/financials/",
+  amd: "https://stockanalysis.com/stocks/amd/financials/",
+  brk: "https://stockanalysis.com/stocks/brk.b/financials/",
 };
 
 function chineseDate(isoDate: string) {
@@ -337,7 +426,9 @@ function buildQuarterlyReport(
   startId: string,
   endId: string,
 ): CompanyReport {
-  const base = REPORTS.find((item) => item.companyId === companyId) ?? REPORTS[0];
+  const base =
+    COMPANY_PROFILES.find((item) => item.companyId === companyId) ??
+    COMPANY_PROFILES[0];
   const quarterlyCompany = QUARTERLY_FINANCIALS.companies[companyId];
   const requestedStartIndex = quarterlyCompany.records.findIndex(
     (record) => record.id === startId,
@@ -369,6 +460,13 @@ function buildQuarterlyReport(
   const selected = selectedRecords.at(-1)!;
   const previousQuarter = quarterlyCompany.records[endIndex - 1];
   const previousYear = quarterlyCompany.records[endIndex - 4];
+  const selectedForFlow = flowRecord(companyId, selected);
+  const previousQuarterForFlow = previousQuarter
+    ? flowRecord(companyId, previousQuarter)
+    : undefined;
+  const previousYearForFlow = previousYear
+    ? flowRecord(companyId, previousYear)
+    : undefined;
   const filingDirectory = selected.accession.replaceAll("-", "");
   const filingCik = selected.filingCik.replace(/^0+/, "");
   const firstLabel = quarterLabel(selectedRecords[0]);
@@ -385,59 +483,66 @@ function buildQuarterlyReport(
     endDate: chineseDate(selected.endDate),
     cutoff: chineseDate(QUARTERLY_FINANCIALS.snapshot),
     trendKind: "lines",
-    trendTitle: "季度核心财务趋势",
+    trendTitle: `${selectedRecords.length}季核心财务趋势`,
     selectedTrendIndex: selectedRecords.length - 1,
-    segments: ANNUAL_METRICS,
+    segments: metricsForCompany(companyId),
     trend: selectedRecords.map((record) => ({
       label: quarterLabel(record),
-      values: [
-        record.revenue,
-        record.grossProfit,
-        record.operatingIncome,
-        record.netIncome,
-      ],
+      values: trendValues(companyId, record),
     })),
     flowSegments: [{ name: "季度营收", color: base.accent }],
-    flowInputs: [selected.revenue],
+    flowInputs: [selectedForFlow.revenue],
     flow: {
-      revenue: selected.revenue,
-      costRevenue: selected.costRevenue,
-      grossProfit: selected.grossProfit,
-      expenses: selected.expenses,
-      operatingExpenses: selected.operatingExpenses,
-      operatingIncome: selected.operatingIncome,
-      otherIncome: selected.otherIncome,
-      tax: selected.incomeTax,
-      netIncome: selected.netIncome,
-      previous: previousYear
+      revenue: selectedForFlow.revenue,
+      costRevenue: selectedForFlow.costRevenue,
+      grossProfit: selectedForFlow.grossProfit,
+      expenses: selectedForFlow.expenses,
+      operatingExpenses: selectedForFlow.operatingExpenses,
+      operatingIncome: selectedForFlow.operatingIncome,
+      otherIncome: selectedForFlow.otherIncome,
+      tax: selectedForFlow.incomeTax,
+      netIncome: selectedForFlow.netIncome,
+      previous: previousYearForFlow
         ? {
-            revenue: previousYear.revenue,
-            grossProfit: previousYear.grossProfit,
-            operatingIncome: previousYear.operatingIncome,
-            netIncome: previousYear.netIncome,
+            revenue: previousYearForFlow.revenue,
+            grossProfit: previousYearForFlow.grossProfit,
+            operatingIncome: previousYearForFlow.operatingIncome,
+            netIncome: previousYearForFlow.netIncome,
           }
         : undefined,
-      previousQuarter: previousQuarter
+      previousQuarter: previousQuarterForFlow
         ? {
-            revenue: previousQuarter.revenue,
-            grossProfit: previousQuarter.grossProfit,
-            operatingIncome: previousQuarter.operatingIncome,
-            netIncome: previousQuarter.netIncome,
+            revenue: previousQuarterForFlow.revenue,
+            grossProfit: previousQuarterForFlow.grossProfit,
+            operatingIncome: previousQuarterForFlow.operatingIncome,
+            netIncome: previousQuarterForFlow.netIncome,
           }
         : undefined,
     },
-    source: {
-      primary: `SEC EDGAR · ${lastLabel} ${
-        selected.dataStatus === "derived-q4"
-          ? "10-K 推导单季"
-          : "10-Q 单季数据"
-      }`,
-      primaryUrl: `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
-      secondary: "StockAnalysis · Quarterly Financials",
-      secondaryUrl: `${STOCK_ANALYSIS_URLS[companyId]}?p=quarterly`,
-    },
+    source:
+      companyId === "tsm"
+        ? {
+            primary: "FinMind · 台积电单季财务",
+            primaryUrl: "https://finmindtrade.com/analysis/#/data/api",
+            secondary: "TSMC Investor Relations",
+            secondaryUrl: "https://investor.tsmc.com/english/quarterly-results",
+          }
+        : {
+            primary: `SEC EDGAR · ${lastLabel} ${
+              selected.dataStatus === "derived-q4"
+                ? "10-K 推导单季"
+                : "10-Q 单季数据"
+            }`,
+            primaryUrl: `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
+            secondary: "StockAnalysis · Quarterly Financials",
+            secondaryUrl: `${STOCK_ANALYSIS_URLS[companyId]}?p=quarterly`,
+          },
     note:
-      "季度 GAAP 主表口径；最近 20 个完整季度可连续拉选。Q1–Q3 采用 10-Q 单季值，Q4 由 10-K 全年值减前三季度累计值推导；利润流向展示所选区间末季。",
+      companyId === "tsm"
+        ? "台积电采用 IFRS、单位为十亿新台币；单季值来自台湾公开财务数据并与公司季报核对，利润流向展示所选区间末季。"
+        : companyId === "brk"
+          ? "伯克希尔为综合企业，不使用缺乏可比性的标准毛利或营业利润；趋势改列 SEC 客户合同营收、税前利润、所得税与净利润，覆盖最近 20 个季度。合同营收不等同于含保险及投资项目的媒体汇总总营收。"
+          : "季度 GAAP 主表口径；最近 20 个完整季度可连续拉选。Q1–Q3 采用 10-Q 单季值，Q4 由 10-K 全年值减前三季度累计值推导；利润流向展示所选区间末季。",
   };
 }
 
@@ -445,7 +550,9 @@ function buildAnnualReport(
   companyId: CompanyReport["companyId"],
   fiscalYear: number,
 ): CompanyReport {
-  const base = REPORTS.find((item) => item.companyId === companyId) ?? REPORTS[0];
+  const base =
+    COMPANY_PROFILES.find((item) => item.companyId === companyId) ??
+    COMPANY_PROFILES[0];
   const annualCompany = ANNUAL_FINANCIALS.companies[companyId];
   const selectedIndex = Math.max(
     0,
@@ -455,6 +562,10 @@ function buildAnnualReport(
   );
   const selected = annualCompany.records[selectedIndex];
   const previous = annualCompany.records[selectedIndex - 1];
+  const selectedForFlow = flowRecord(companyId, selected);
+  const previousForFlow = previous
+    ? flowRecord(companyId, previous)
+    : undefined;
   const filingDirectory = selected.accession.replaceAll("-", "");
   const filingCik = selected.filingCik.replace(/^0+/, "");
 
@@ -466,47 +577,54 @@ function buildAnnualReport(
     endDate: chineseDate(selected.endDate),
     cutoff: chineseDate(ANNUAL_FINANCIALS.snapshot),
     trendKind: "lines",
-    trendTitle: "15年核心财务趋势",
+    trendTitle: `${annualCompany.records.length}年核心财务趋势`,
     selectedTrendIndex: selectedIndex,
-    segments: ANNUAL_METRICS,
+    segments: metricsForCompany(companyId),
     trend: annualCompany.records.map((record) => ({
       label: `FY${String(record.fiscalYear).slice(-2)}`,
-      values: [
-        record.revenue,
-        record.grossProfit,
-        record.operatingIncome,
-        record.netIncome,
-      ],
+      values: trendValues(companyId, record),
     })),
     flowSegments: [{ name: "年度营收", color: base.accent }],
-    flowInputs: [selected.revenue],
+    flowInputs: [selectedForFlow.revenue],
     flow: {
-      revenue: selected.revenue,
-      costRevenue: selected.costRevenue,
-      grossProfit: selected.grossProfit,
-      expenses: selected.expenses,
-      operatingExpenses: selected.operatingExpenses,
-      operatingIncome: selected.operatingIncome,
-      otherIncome: selected.otherIncome,
-      tax: selected.incomeTax,
-      netIncome: selected.netIncome,
-      previous: previous
+      revenue: selectedForFlow.revenue,
+      costRevenue: selectedForFlow.costRevenue,
+      grossProfit: selectedForFlow.grossProfit,
+      expenses: selectedForFlow.expenses,
+      operatingExpenses: selectedForFlow.operatingExpenses,
+      operatingIncome: selectedForFlow.operatingIncome,
+      otherIncome: selectedForFlow.otherIncome,
+      tax: selectedForFlow.incomeTax,
+      netIncome: selectedForFlow.netIncome,
+      previous: previousForFlow
         ? {
-            revenue: previous.revenue,
-            grossProfit: previous.grossProfit,
-            operatingIncome: previous.operatingIncome,
-            netIncome: previous.netIncome,
+            revenue: previousForFlow.revenue,
+            grossProfit: previousForFlow.grossProfit,
+            operatingIncome: previousForFlow.operatingIncome,
+            netIncome: previousForFlow.netIncome,
           }
         : undefined,
     },
-    source: {
-      primary: `SEC EDGAR · ${selected.fiscalYear} 年度 10-K 数据`,
-      primaryUrl: `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
-      secondary: "StockAnalysis · Annual Financials",
-      secondaryUrl: STOCK_ANALYSIS_URLS[companyId],
-    },
+    source:
+      companyId === "tsm"
+        ? {
+            primary: "FinMind · 台积电年度财务",
+            primaryUrl: "https://finmindtrade.com/analysis/#/data/api",
+            secondary: "TSMC Annual Reports",
+            secondaryUrl: "https://investor.tsmc.com/english/annual-reports",
+          }
+        : {
+            primary: `SEC EDGAR · ${selected.fiscalYear} 年度 10-K 数据`,
+            primaryUrl: `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
+            secondary: "StockAnalysis · Annual Financials",
+            secondaryUrl: STOCK_ANALYSIS_URLS[companyId],
+          },
     note:
-      "年度 GAAP 主表口径；历史数采用 SEC 最新 10-K 比较数。成本、营业费用与营业外项目按主表勾稽推导；分部定义变化较大，不做跨 15 年硬拼接。",
+      companyId === "tsm"
+        ? "年度 IFRS 主表口径；当前公开单季序列可汇总 13 个完整年度，金额单位为十亿新台币，并与公司年报核对。"
+        : companyId === "brk"
+          ? "伯克希尔为综合企业，不使用缺乏可比性的标准毛利或营业利润；趋势改列 SEC 客户合同营收、税前利润、所得税与净利润，覆盖最近 15 个年度。合同营收不等同于含保险及投资项目的媒体汇总总营收。"
+          : "年度 GAAP 主表口径；历史数采用 SEC 最新 10-K 比较数。成本、营业费用与营业外项目按主表勾稽推导；分部定义变化较大，不做跨 15 年硬拼接。",
   };
 }
 
@@ -523,7 +641,21 @@ type LayoutOffset = {
   y: number;
 };
 
-type ChartLayout = Record<string, LayoutOffset>;
+type ElementStyle = LayoutOffset & {
+  scale?: number;
+  opacity?: number;
+  hidden?: boolean;
+  text?: string;
+  color?: string;
+};
+
+type ParentTransform = LayoutOffset & {
+  scale?: number;
+  originX?: number;
+  originY?: number;
+};
+
+type ChartLayout = Record<string, ElementStyle>;
 
 type HitRegion = {
   key: string;
@@ -532,19 +664,25 @@ type HitRegion = {
   y: number;
   width: number;
   height: number;
+  kind?: "text" | "image" | "chart" | "shape";
+  textValue?: string;
+  defaultColor?: string;
+  canEditText?: boolean;
 };
 
 type LayoutStore = Record<string, ChartLayout>;
 
-const EMPTY_OFFSET: LayoutOffset = { x: 0, y: 0 };
-const LAYOUT_STORAGE_KEY = "fincanvas-layouts-v1";
+const EMPTY_OFFSET: ElementStyle = { x: 0, y: 0 };
+const LAYOUT_STORAGE_KEY = "earningscanvas-layouts-v2";
+const LEGACY_LAYOUT_STORAGE_KEY = "fincanvas-layouts-v1";
 const COMPANY_LOGO_CACHE = new Map<string, HTMLImageElement>();
 const COMPANY_LOGO_PROMISES = new Map<
   string,
   Promise<HTMLImageElement | undefined>
 >();
 
-function loadCompanyLogo(src: string) {
+function loadCompanyLogo(src?: string) {
+  if (!src) return Promise.resolve(undefined);
   const cached = COMPANY_LOGO_CACHE.get(src);
   if (cached) return Promise.resolve(cached);
   const pending = COMPANY_LOGO_PROMISES.get(src);
@@ -571,6 +709,18 @@ function getLayoutOffset(layout: ChartLayout, key: string) {
   return layout[key] ?? EMPTY_OFFSET;
 }
 
+function elementText(layout: ChartLayout, key: string, fallback: string) {
+  return layout[key]?.text ?? fallback;
+}
+
+function elementColor(layout: ChartLayout, key: string, fallback: string) {
+  return layout[key]?.color ?? fallback;
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
 function drawMovable(
   ctx: CanvasRenderingContext2D,
   layout: ChartLayout,
@@ -579,20 +729,40 @@ function drawMovable(
   region: Omit<HitRegion, "key" | "label">,
   hitRegions: HitRegion[] | undefined,
   draw: () => void,
-  parentOffset: LayoutOffset = EMPTY_OFFSET,
+  parentOffset: ParentTransform = EMPTY_OFFSET,
+  metadata: Partial<HitRegion> = {},
 ) {
-  const offset = getLayoutOffset(layout, key);
+  const style = getLayoutOffset(layout, key);
+  const scale = clamp(style.scale ?? 1, 0.4, 2.5);
+  const centerX = region.x + region.width / 2;
+  const centerY = region.y + region.height / 2;
+  const parentScale = clamp(parentOffset.scale ?? 1, 0.4, 2.5);
+  const parentOriginX = parentOffset.originX ?? 0;
+  const parentOriginY = parentOffset.originY ?? 0;
+  const resolvedCenterX =
+    parentOriginX +
+    (centerX + style.x - parentOriginX) * parentScale +
+    parentOffset.x;
+  const resolvedCenterY =
+    parentOriginY +
+    (centerY + style.y - parentOriginY) * parentScale +
+    parentOffset.y;
   ctx.save();
-  ctx.translate(offset.x, offset.y);
-  draw();
+  ctx.globalAlpha *= clamp(style.opacity ?? 1, 0.08, 1);
+  ctx.translate(style.x, style.y);
+  ctx.translate(centerX, centerY);
+  ctx.scale(scale, scale);
+  ctx.translate(-centerX, -centerY);
+  if (!style.hidden) draw();
   ctx.restore();
   hitRegions?.push({
     key,
     label,
-    x: region.x + offset.x + parentOffset.x,
-    y: region.y + offset.y + parentOffset.y,
-    width: region.width,
-    height: region.height,
+    x: resolvedCenterX - (region.width * scale * parentScale) / 2,
+    y: resolvedCenterY - (region.height * scale * parentScale) / 2,
+    width: region.width * scale * parentScale,
+    height: region.height * scale * parentScale,
+    ...metadata,
   });
 }
 
@@ -766,9 +936,12 @@ function drawUnitBadge(
   ctx.restore();
 }
 
-function drawHeaderDivider(ctx: CanvasRenderingContext2D) {
+function drawHeaderDivider(
+  ctx: CanvasRenderingContext2D,
+  color = "#dde3e3",
+) {
   ctx.save();
-  ctx.strokeStyle = "#dde3e3";
+  ctx.strokeStyle = color;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(58, 230);
@@ -786,54 +959,122 @@ function drawTitle(
   layout: ChartLayout,
   hitRegions?: HitRegion[],
 ) {
-  const titleText = `${report.name} ${title}`;
+  const titleKey = `${prefix}.title`;
+  const titleText = elementText(layout, titleKey, `${report.name} ${title}`);
   ctx.font = `700 50px ${FONT}`;
   const titleWidth = Math.max(260, ctx.measureText(titleText).width);
   drawMovable(
     ctx,
     layout,
-    `${prefix}.title`,
+    titleKey,
     "主标题",
     { x: width / 2 - titleWidth / 2, y: 36, width: titleWidth, height: 58 },
     hitRegions,
     () => {
-      ctx.fillStyle = report.accent;
+      ctx.fillStyle = elementColor(layout, titleKey, report.accent);
       ctx.font = `700 50px ${FONT}`;
       ctx.textAlign = "center";
       ctx.fillText(titleText, width / 2, 82);
     },
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: titleText,
+      defaultColor: report.accent,
+      canEditText: true,
+    },
   );
 
+  const periodKey = `${prefix}.period`;
   drawMovable(
     ctx,
     layout,
-    `${prefix}.period`,
-    "财期与截止日期",
+    periodKey,
+    "财期",
     {
       x: width - 365,
       y: 36,
       width: 300,
-      height: report.rangeLabel ? 90 : 64,
+      height: 38,
     },
     hitRegions,
     () => {
       ctx.textAlign = "right";
-      ctx.fillStyle = "#49545c";
+      ctx.fillStyle = elementColor(layout, periodKey, "#49545c");
       ctx.font = `700 28px ${FONT}`;
-      ctx.fillText(report.period, width - 66, 68);
-      ctx.font = `500 17px ${FONT}`;
-      ctx.fillStyle = MUTED;
-      if (report.rangeLabel) {
-        ctx.fillText(
-          `${report.rangeLabel} · ${report.selectedQuarterCount}季`,
-          width - 66,
-          94,
-        );
-        ctx.font = `500 14px ${FONT}`;
-        ctx.fillText(`末季截至 ${report.endDate}`, width - 66, 116);
-      } else {
-        ctx.fillText(`截至 ${report.endDate}`, width - 66, 94);
-      }
+      ctx.fillText(
+        elementText(layout, periodKey, report.period),
+        width - 66,
+        68,
+      );
+    },
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: elementText(layout, periodKey, report.period),
+      defaultColor: "#49545c",
+      canEditText: true,
+    },
+  );
+
+  if (report.rangeLabel) {
+    const rangeKey = `${prefix}.range`;
+    const rangeText = `${report.rangeLabel} · ${report.selectedQuarterCount}季`;
+    drawMovable(
+      ctx,
+      layout,
+      rangeKey,
+      "财报区间",
+      { x: width - 415, y: 76, width: 350, height: 24 },
+      hitRegions,
+      () => {
+        ctx.textAlign = "right";
+        ctx.fillStyle = elementColor(layout, rangeKey, MUTED);
+        ctx.font = `500 17px ${FONT}`;
+        ctx.fillText(elementText(layout, rangeKey, rangeText), width - 66, 94);
+      },
+      EMPTY_OFFSET,
+      {
+        kind: "text",
+        textValue: elementText(layout, rangeKey, rangeText),
+        defaultColor: MUTED,
+        canEditText: true,
+      },
+    );
+  }
+
+  const dateKey = `${prefix}.date`;
+  const dateText = report.rangeLabel
+    ? `末季截至 ${report.endDate}`
+    : `截至 ${report.endDate}`;
+  drawMovable(
+    ctx,
+    layout,
+    dateKey,
+    "截止日期",
+    {
+      x: width - 365,
+      y: report.rangeLabel ? 101 : 76,
+      width: 300,
+      height: 22,
+    },
+    hitRegions,
+    () => {
+      ctx.textAlign = "right";
+      ctx.fillStyle = elementColor(layout, dateKey, MUTED);
+      ctx.font = `500 ${report.rangeLabel ? 14 : 17}px ${FONT}`;
+      ctx.fillText(
+        elementText(layout, dateKey, dateText),
+        width - 66,
+        report.rangeLabel ? 116 : 94,
+      );
+    },
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: elementText(layout, dateKey, dateText),
+      defaultColor: MUTED,
+      canEditText: true,
     },
   );
   ctx.textAlign = "left";
@@ -848,24 +1089,57 @@ function drawFooter(
   layout: ChartLayout,
   hitRegions?: HitRegion[],
 ) {
+  const sourceKey = `${prefix}.footer-source`;
+  const sourceText = `来源：${report.source.primary} / ${report.source.secondary} · GAAP · 数据快照 ${report.cutoff}`;
   drawMovable(
     ctx,
     layout,
-    `${prefix}.footer`,
-    "来源与页脚",
-    { x: 52, y: height - 52, width: width - 104, height: 30 },
+    sourceKey,
+    "数据来源",
+    { x: 52, y: height - 52, width: width - 470, height: 30 },
     hitRegions,
     () => {
-      ctx.fillStyle = "#83909a";
+      ctx.fillStyle = elementColor(layout, sourceKey, "#83909a");
       ctx.font = `500 14px ${FONT}`;
       ctx.textAlign = "left";
+      ctx.fillText(elementText(layout, sourceKey, sourceText), 58, height - 30);
+    },
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: elementText(layout, sourceKey, sourceText),
+      defaultColor: "#83909a",
+      canEditText: true,
+    },
+  );
+  const signatureKey = `${prefix}.footer-signature`;
+  drawMovable(
+    ctx,
+    layout,
+    signatureKey,
+    "页脚署名",
+    { x: width - 390, y: height - 52, width: 338, height: 30 },
+    hitRegions,
+    () => {
+      ctx.fillStyle = elementColor(layout, signatureKey, "#83909a");
+      ctx.font = `500 14px ${FONT}`;
+      ctx.textAlign = "right";
       ctx.fillText(
-        `来源：${report.source.primary} / ${report.source.secondary} · GAAP · 数据快照 ${report.cutoff}`,
-        58,
+        elementText(layout, signatureKey, "EarningsCanvas · 财报视觉工作台"),
+        width - 58,
         height - 30,
       );
-      ctx.textAlign = "right";
-      ctx.fillText("FinCanvas · 财报视觉工作台", width - 58, height - 30);
+    },
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: elementText(
+        layout,
+        signatureKey,
+        "EarningsCanvas · 财报视觉工作台",
+      ),
+      defaultColor: "#83909a",
+      canEditText: true,
     },
   );
   ctx.textAlign = "left";
@@ -889,6 +1163,7 @@ function renderTrend(
   hitRegions?: HitRegion[],
   selectedKey?: string,
   logoImage?: HTMLImageElement,
+  hoveredIndex?: number,
 ) {
   if (hitRegions) hitRegions.length = 0;
   const ctx = setupCanvas(canvas, width, height);
@@ -912,7 +1187,21 @@ function renderTrend(
     "公司标识",
     { x: 60, y: 126, width: 270, height: 42 },
     hitRegions,
-    () => drawBrand(ctx, report, 60, 126, 0.82, logoImage),
+    () =>
+      drawBrand(
+        ctx,
+        { ...report, name: elementText(layout, "trend.brand", report.name) },
+        60,
+        126,
+        0.82,
+        logoImage,
+      ),
+    EMPTY_OFFSET,
+    {
+      kind: "image",
+      textValue: elementText(layout, "trend.brand", report.name),
+      canEditText: true,
+    },
   );
   drawMovable(
     ctx,
@@ -921,49 +1210,104 @@ function renderTrend(
     "单位",
     { x: 60, y: 185, width: 158, height: 34 },
     hitRegions,
-    () => drawUnitBadge(ctx, report, 60, 185),
+    () =>
+      drawUnitBadge(
+        ctx,
+        {
+          ...report,
+          unit: elementText(layout, "trend.unit", report.unit),
+          accent: elementColor(layout, "trend.unit", report.accent),
+        },
+        60,
+        185,
+      ),
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: elementText(layout, "trend.unit", report.unit),
+      defaultColor: report.accent,
+      canEditText: true,
+    },
   );
-  drawHeaderDivider(ctx);
+  drawMovable(
+    ctx,
+    layout,
+    "trend.divider",
+    "标题分隔线",
+    { x: 58, y: 227, width: 1484, height: 6 },
+    hitRegions,
+    () =>
+      drawHeaderDivider(
+        ctx,
+        elementColor(layout, "trend.divider", "#dde3e3"),
+      ),
+    EMPTY_OFFSET,
+    { kind: "shape", defaultColor: "#dde3e3" },
+  );
 
   const legendWidth = report.segments.reduce(
     (sum, segment) => sum + 92 + segment.name.length * 17,
     0,
   );
   const legendStartX = Math.max(360, (1600 - legendWidth) / 2);
-  drawMovable(
-    ctx,
-    layout,
-    "trend.legend",
-    report.trendKind === "lines" ? "财务指标图例" : "分部图例",
-    { x: legendStartX, y: 126, width: legendWidth, height: 30 },
-    hitRegions,
-    () => {
-      let legendX = legendStartX;
-      report.segments.forEach((segment) => {
-        ctx.fillStyle = segment.color;
+  let legendX = legendStartX;
+  report.segments.forEach((segment, index) => {
+    const key = `trend.legend.${index}`;
+    const itemWidth = 92 + segment.name.length * 17;
+    drawMovable(
+      ctx,
+      layout,
+      key,
+      `${report.trendKind === "lines" ? "财务指标" : "分部"}：${segment.name}`,
+      { x: legendX, y: 126, width: itemWidth - 12, height: 30 },
+      hitRegions,
+      () => {
+        const color = elementColor(layout, key, segment.color);
+        ctx.fillStyle = color;
         ctx.beginPath();
         ctx.roundRect(legendX, 132, 18, 18, 5);
         ctx.fill();
-        ctx.fillStyle = segment.color;
         ctx.font = `700 17px ${FONT}`;
-        ctx.fillText(segment.name, legendX + 27, 147);
-        legendX += 92 + segment.name.length * 17;
-      });
-    },
-  );
+        ctx.fillText(
+          elementText(layout, key, segment.name),
+          legendX + 27,
+          147,
+        );
+      },
+      EMPTY_OFFSET,
+      {
+        kind: "text",
+        textValue: elementText(layout, key, segment.name),
+        defaultColor: segment.color,
+        canEditText: true,
+      },
+    );
+    legendX += itemWidth;
+  });
 
   const plot = { x: 92, y: 258, w: 1442, h: 512 };
   const chartOffset = getLayoutOffset(layout, "trend.chart");
+  const chartScale = clamp(chartOffset.scale ?? 1, 0.4, 2.5);
+  const chartCenterX = plot.x + plot.w / 2;
+  const chartCenterY = plot.y + (plot.h + 60) / 2;
   hitRegions?.push({
     key: "trend.chart",
-    label: report.trendKind === "lines" ? "15年趋势图" : "柱状图",
-    x: plot.x + chartOffset.x,
-    y: plot.y + chartOffset.y,
-    width: plot.w,
-    height: plot.h + 60,
+    label: report.trendKind === "lines" ? report.trendTitle : "柱状图",
+    x: chartCenterX - (plot.w * chartScale) / 2 + chartOffset.x,
+    y:
+      chartCenterY - ((plot.h + 60) * chartScale) / 2 + chartOffset.y,
+    width: plot.w * chartScale,
+    height: (plot.h + 60) * chartScale,
+    kind: "chart",
   });
   ctx.save();
+  ctx.globalAlpha *= chartOffset.hidden
+    ? 0
+    : clamp(chartOffset.opacity ?? 1, 0.08, 1);
   ctx.translate(chartOffset.x, chartOffset.y);
+  ctx.translate(chartCenterX, chartCenterY);
+  ctx.scale(chartScale, chartScale);
+  ctx.translate(-chartCenterX, -chartCenterY);
   const totals = report.trend.map((point) =>
     point.values.reduce((sum, value) => sum + value, 0),
   );
@@ -1041,7 +1385,11 @@ function renderTrend(
       report.trend.length - 1,
       Math.max(0, report.selectedTrendIndex ?? report.trend.length - 1),
     );
-    const selectedX = plot.x + selectedIndex * pointGap;
+    const focusIndex = Math.min(
+      report.trend.length - 1,
+      Math.max(0, hoveredIndex ?? selectedIndex),
+    );
+    const selectedX = plot.x + focusIndex * pointGap;
 
     ctx.fillStyle = "#1677aa0c";
     ctx.fillRect(selectedX - 27, plot.y, 54, plot.h);
@@ -1073,11 +1421,11 @@ function renderTrend(
         const y =
           plot.y + plot.h - (point.values[segmentIndex] / axisMax) * plot.h;
         ctx.fillStyle =
-          pointIndex === selectedIndex ? "#ffffff" : segment.color;
+          pointIndex === focusIndex ? "#ffffff" : segment.color;
         ctx.strokeStyle = segment.color;
-        ctx.lineWidth = pointIndex === selectedIndex ? 4 : 2;
+        ctx.lineWidth = pointIndex === focusIndex ? 4 : 2;
         ctx.beginPath();
-        ctx.arc(x, y, pointIndex === selectedIndex ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.arc(x, y, pointIndex === focusIndex ? 6 : 3.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
@@ -1086,22 +1434,22 @@ function renderTrend(
     const labelStep = report.trend.length > 16 ? 2 : 1;
     report.trend.forEach((point, pointIndex) => {
       if (
-        pointIndex !== selectedIndex &&
+        pointIndex !== focusIndex &&
         pointIndex !== 0 &&
         pointIndex % labelStep !== 0
       ) {
         return;
       }
       const x = plot.x + pointIndex * pointGap;
-      ctx.fillStyle = pointIndex === selectedIndex ? report.accent : "#59656d";
-      ctx.font = `${pointIndex === selectedIndex ? 800 : 650} ${
+      ctx.fillStyle = pointIndex === focusIndex ? report.accent : "#59656d";
+      ctx.font = `${pointIndex === focusIndex ? 800 : 650} ${
         report.trend.length > 12 ? 10 : 12
       }px ${FONT}`;
       ctx.textAlign = "center";
       ctx.fillText(point.label, x, plot.y + plot.h + 26);
     });
 
-    const selectedPoint = report.trend[selectedIndex];
+    const selectedPoint = report.trend[focusIndex];
     const card = { x: 1138, y: 278, w: 370, h: 150 };
     ctx.fillStyle = "#f7f6f2eb";
     ctx.strokeStyle = "#d6ddda";
@@ -1115,8 +1463,8 @@ function renderTrend(
     ctx.textAlign = "left";
     ctx.fillText(
       report.rangeLabel
-        ? `末季 ${selectedPoint.label} · 已选 ${report.selectedQuarterCount} 季`
-        : `已选 ${selectedPoint.label} · GAAP 主表`,
+        ? `${hoveredIndex === undefined ? "末季" : "悬停"} ${selectedPoint.label} · 已选 ${report.selectedQuarterCount} 季`
+        : `${hoveredIndex === undefined ? "已选" : "悬停"} ${selectedPoint.label} · ${report.companyId === "tsm" ? "IFRS" : "GAAP"} 主表`,
       card.x + 18,
       card.y + 27,
     );
@@ -1212,7 +1560,7 @@ function drawNodeLabel(
         : node.y + node.height / 2 - (hasDetails ? 22 : 2);
   ctx.textAlign =
     side === "left" ? "right" : side === "right" ? "left" : "center";
-  ctx.fillStyle = node.color === RED ? "#a5251b" : "#087d4d";
+  ctx.fillStyle = node.color;
   ctx.font = `700 ${options.compact ? 16 : 20}px ${FONT}`;
   ctx.fillText(node.label, x, y);
   ctx.font = `700 ${options.compact ? 17 : 24}px ${FONT}`;
@@ -1272,6 +1620,17 @@ function drawMovableNodeLabel(
   options: { side?: "left" | "right" | "top" | "bottom"; compact?: boolean } = {},
 ) {
   const side = options.side ?? "top";
+  const defaultLabelColor =
+    node.color === RED
+      ? "#a5251b"
+      : node.color === GREEN
+        ? "#087d4d"
+        : node.color;
+  const styledNode = {
+    ...node,
+    label: elementText(layout, key, node.label),
+    color: elementColor(layout, key, defaultLabelColor),
+  };
   drawMovable(
     ctx,
     layout,
@@ -1279,8 +1638,14 @@ function drawMovableNodeLabel(
     `${node.label} ${node.value < 0 ? `(${money(Math.abs(node.value))})` : money(node.value)}`,
     nodeLabelRegion(node, side, options.compact),
     hitRegions,
-    () => drawNodeLabel(ctx, node, options),
+    () => drawNodeLabel(ctx, styledNode, options),
     parentOffset,
+    {
+      kind: "text",
+      textValue: styledNode.label,
+      defaultColor: defaultLabelColor,
+      canEditText: true,
+    },
   );
 }
 
@@ -1350,7 +1715,21 @@ function renderFlow(
     "公司标识",
     { x: 60, y: 126, width: 270, height: 42 },
     hitRegions,
-    () => drawBrand(ctx, report, 60, 126, 0.82, logoImage),
+    () =>
+      drawBrand(
+        ctx,
+        { ...report, name: elementText(layout, "flow.brand", report.name) },
+        60,
+        126,
+        0.82,
+        logoImage,
+      ),
+    EMPTY_OFFSET,
+    {
+      kind: "image",
+      textValue: elementText(layout, "flow.brand", report.name),
+      canEditText: true,
+    },
   );
   drawMovable(
     ctx,
@@ -1359,21 +1738,69 @@ function renderFlow(
     "单位",
     { x: 60, y: 185, width: 158, height: 34 },
     hitRegions,
-    () => drawUnitBadge(ctx, report, 60, 185),
+    () =>
+      drawUnitBadge(
+        ctx,
+        {
+          ...report,
+          unit: elementText(layout, "flow.unit", report.unit),
+          accent: elementColor(layout, "flow.unit", report.accent),
+        },
+        60,
+        185,
+      ),
+    EMPTY_OFFSET,
+    {
+      kind: "text",
+      textValue: elementText(layout, "flow.unit", report.unit),
+      defaultColor: report.accent,
+      canEditText: true,
+    },
   );
-  drawHeaderDivider(ctx);
+  drawMovable(
+    ctx,
+    layout,
+    "flow.divider",
+    "标题分隔线",
+    { x: 58, y: 227, width: 1484, height: 6 },
+    hitRegions,
+    () =>
+      drawHeaderDivider(
+        ctx,
+        elementColor(layout, "flow.divider", "#dde3e3"),
+      ),
+    EMPTY_OFFSET,
+    { kind: "shape", defaultColor: "#dde3e3" },
+  );
 
   const diagramOffset = getLayoutOffset(layout, "flow.diagram");
+  const diagramScale = clamp(diagramOffset.scale ?? 1, 0.4, 2.5);
+  const diagramCenterX = 28 + 1512 / 2;
+  const diagramCenterY = 252 + 570 / 2;
+  const diagramTransform: ParentTransform = {
+    x: diagramOffset.x,
+    y: diagramOffset.y,
+    scale: diagramScale,
+    originX: diagramCenterX,
+    originY: diagramCenterY,
+  };
   hitRegions?.push({
     key: "flow.diagram",
     label: "利润流向主图",
-    x: 28 + diagramOffset.x,
-    y: 252 + diagramOffset.y,
-    width: 1512,
-    height: 570,
+    x: diagramCenterX - (1512 * diagramScale) / 2 + diagramOffset.x,
+    y: diagramCenterY - (570 * diagramScale) / 2 + diagramOffset.y,
+    width: 1512 * diagramScale,
+    height: 570 * diagramScale,
+    kind: "chart",
   });
   ctx.save();
+  ctx.globalAlpha *= diagramOffset.hidden
+    ? 0
+    : clamp(diagramOffset.opacity ?? 1, 0.08, 1);
   ctx.translate(diagramOffset.x, diagramOffset.y);
+  ctx.translate(diagramCenterX, diagramCenterY);
+  ctx.scale(diagramScale, diagramScale);
+  ctx.translate(-diagramCenterX, -diagramCenterY);
 
   const scale =
     report.mode === "annual"
@@ -1487,7 +1914,8 @@ function renderFlow(
         ctx.stroke();
         ctx.drawImage(logoImage, 568, 263, 50, 50);
       },
-      diagramOffset,
+      diagramTransform,
+      { kind: "image" },
     );
   }
 
@@ -1528,42 +1956,52 @@ function renderFlow(
   inputNodes.forEach((node, index) => {
     const segment = flowSegments[index];
     const nodeCenterY = node.y + node.height / 2;
-    const labelOffset = getLayoutOffset(
-      layout,
-      `flow.segment.${index}`,
-    );
-    const labelCenterY = inputLabelCenters[index] + labelOffset.y;
-    const labelX = node.x - 31 + labelOffset.x;
-
-    ctx.strokeStyle = `${segment.color}aa`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(node.x - 2, nodeCenterY);
-    ctx.lineTo(node.x - 12, nodeCenterY);
-    ctx.lineTo(labelX + 10, labelCenterY);
-    ctx.lineTo(labelX + 6, labelCenterY);
-    ctx.stroke();
-
-    ctx.fillStyle = segment.color;
-    ctx.textAlign = "right";
-    ctx.font = `700 15px ${FONT}`;
-    ctx.fillText(segment.name, labelX, labelCenterY - 4);
-    ctx.font = `700 16px ${FONT}`;
-    ctx.fillText(money(node.value), labelX, labelCenterY + 17);
+    const key = `flow.segment.${index}`;
+    const labelCenterY = inputLabelCenters[index];
+    const labelX = node.x - 31;
     const comparisonDetails = flowInputComparisonDetails(report, index);
-    ctx.fillStyle = "#68747c";
-    ctx.font = `600 10px ${FONT}`;
-    comparisonDetails.forEach((detail, detailIndex) => {
-      ctx.fillText(detail, labelX, labelCenterY + 34 + detailIndex * 14);
-    });
-    hitRegions?.push({
-      key: `flow.segment.${index}`,
-      label: `${segment.name} ${money(node.value)}`,
-      x: labelX - 150 + diagramOffset.x,
-      y: labelCenterY - 25 + diagramOffset.y,
-      width: 155,
-      height: 76,
-    });
+    drawMovable(
+      ctx,
+      layout,
+      key,
+      `${segment.name} ${money(node.value)}`,
+      { x: labelX - 150, y: labelCenterY - 25, width: 155, height: 76 },
+      hitRegions,
+      () => {
+        const color = elementColor(layout, key, segment.color);
+        ctx.strokeStyle = `${color}aa`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(node.x - 2, nodeCenterY);
+        ctx.lineTo(node.x - 12, nodeCenterY);
+        ctx.lineTo(labelX + 10, labelCenterY);
+        ctx.lineTo(labelX + 6, labelCenterY);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.textAlign = "right";
+        ctx.font = `700 15px ${FONT}`;
+        ctx.fillText(
+          elementText(layout, key, segment.name),
+          labelX,
+          labelCenterY - 4,
+        );
+        ctx.font = `700 16px ${FONT}`;
+        ctx.fillText(money(node.value), labelX, labelCenterY + 17);
+        ctx.fillStyle = "#68747c";
+        ctx.font = `600 10px ${FONT}`;
+        comparisonDetails.forEach((detail, detailIndex) => {
+          ctx.fillText(detail, labelX, labelCenterY + 34 + detailIndex * 14);
+        });
+      },
+      diagramTransform,
+      {
+        kind: "text",
+        textValue: elementText(layout, key, segment.name),
+        defaultColor: segment.color,
+        canEditText: true,
+      },
+    );
   });
   ctx.textAlign = "left";
 
@@ -1576,10 +2014,10 @@ function renderFlow(
     width: 40,
     height: grossHeight,
     color: GREEN,
-    label: "毛利润",
+    label: report.companyId === "brk" ? "税前利润" : "毛利润",
     value: report.flow.grossProfit,
     details: [
-      `${percent(grossMargin)} 毛利率`,
+      `${percent(grossMargin)} ${report.companyId === "brk" ? "税前利润率" : "毛利率"}`,
       previousGrossMargin !== undefined
         ? `同比 ${percentagePoints(grossMargin, previousGrossMargin)}`
         : undefined,
@@ -1591,7 +2029,7 @@ function renderFlow(
     width: 40,
     height: costHeight,
     color: RED,
-    label: "营收成本",
+    label: report.companyId === "brk" ? "综合成本及其他" : "营收成本",
     value: -report.flow.costRevenue,
     details: [
       `${percent((report.flow.costRevenue / report.flow.revenue) * 100)} 占营收`,
@@ -1624,7 +2062,7 @@ function renderFlow(
     "flow.revenue-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "top" },
   );
   drawMovableNodeLabel(
@@ -1633,7 +2071,7 @@ function renderFlow(
     "flow.gross-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "top" },
   );
   drawMovableNodeLabel(
@@ -1642,7 +2080,7 @@ function renderFlow(
     "flow.cost-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "bottom" },
   );
 
@@ -1661,10 +2099,10 @@ function renderFlow(
     width: 40,
     height: operatingHeight,
     color: GREEN,
-    label: "营业利润",
+    label: report.companyId === "brk" ? "税前利润（勾稽）" : "营业利润",
     value: report.flow.operatingIncome,
     details: [
-      `${percent(operatingMargin)} 营业利润率`,
+      `${percent(operatingMargin)} ${report.companyId === "brk" ? "税前利润率" : "营业利润率"}`,
       previousOperatingMargin !== undefined
         ? `同比 ${percentagePoints(operatingMargin, previousOperatingMargin)}`
         : undefined,
@@ -1709,7 +2147,7 @@ function renderFlow(
     "flow.operating-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "top" },
   );
   drawMovableNodeLabel(
@@ -1718,7 +2156,7 @@ function renderFlow(
     "flow.opex-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "bottom" },
   );
 
@@ -1804,7 +2242,7 @@ function renderFlow(
     "flow.net-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "right" },
   );
   drawMovableNodeLabel(
@@ -1813,7 +2251,7 @@ function renderFlow(
     "flow.tax-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     { side: "right", compact: true },
   );
   drawMovableNodeLabel(
@@ -1822,7 +2260,7 @@ function renderFlow(
     "flow.other-label",
     layout,
     hitRegions,
-    diagramOffset,
+    diagramTransform,
     {
       side: "right",
       compact: true,
@@ -1890,7 +2328,7 @@ function renderFlow(
         `flow.expense.${index}`,
         layout,
         hitRegions,
-        diagramOffset,
+        diagramTransform,
         { side: "right", compact: true },
       );
 
@@ -1923,6 +2361,7 @@ async function downloadCanvas(
       undefined,
       undefined,
       logoImage,
+      undefined,
     );
   } else {
     renderFlow(
@@ -1953,7 +2392,7 @@ type CanvasDragState = {
   chartKey: string;
   startX: number;
   startY: number;
-  origin: LayoutOffset;
+  origin: ElementStyle;
   region: HitRegion;
 };
 
@@ -1976,7 +2415,9 @@ export default function Home() {
   const [layoutStore, setLayoutStore] = useState<LayoutStore>(() => {
     if (typeof window === "undefined") return {};
     try {
-      const saved = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
+      const saved =
+        window.localStorage.getItem(LAYOUT_STORAGE_KEY) ??
+        window.localStorage.getItem(LEGACY_LAYOUT_STORAGE_KEY);
       return saved ? (JSON.parse(saved) as LayoutStore) : {};
     } catch {
       window.localStorage.removeItem(LAYOUT_STORAGE_KEY);
@@ -1984,11 +2425,15 @@ export default function Home() {
     }
   });
   const [logoRevision, setLogoRevision] = useState(0);
+  const [hoveredTrendIndex, setHoveredTrendIndex] = useState<number>();
   const trendRef = useRef<HTMLCanvasElement>(null);
   const flowRef = useRef<HTMLCanvasElement>(null);
   const trendHitRegions = useRef<HitRegion[]>([]);
   const flowHitRegions = useRef<HitRegion[]>([]);
   const dragState = useRef<CanvasDragState | null>(null);
+  const [regionsByView, setRegionsByView] = useState<
+    Record<"trend" | "flow", HitRegion[]>
+  >({ trend: [], flow: [] });
   const annualCompany = ANNUAL_FINANCIALS.companies[companyId];
   const quarterlyCompany = QUARTERLY_FINANCIALS.companies[companyId];
   const report = useMemo(
@@ -2010,6 +2455,17 @@ export default function Home() {
   );
   const activeChartKey = `${report.id}:${activeView}`;
   const activeLayout = layoutStore[activeChartKey] ?? {};
+  const activeRegions = Array.from(
+    new Map(
+      regionsByView[activeView].map((region) => [region.key, region]),
+    ).values(),
+  );
+  const selectedRegion = activeRegions.find(
+    (region) => region.key === selectedKey,
+  );
+  const selectedStyle = selectedKey
+    ? activeLayout[selectedKey] ?? EMPTY_OFFSET
+    : EMPTY_OFFSET;
 
   useEffect(() => {
     window.localStorage.setItem(
@@ -2020,7 +2476,9 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all(REPORTS.map((item) => loadCompanyLogo(item.logo))).then(
+    void Promise.all(
+      COMPANY_PROFILES.map((item) => loadCompanyLogo(item.logo)),
+    ).then(
       () => {
         if (active) setLogoRevision((current) => current + 1);
       },
@@ -2033,7 +2491,9 @@ export default function Home() {
   useEffect(() => {
     const trendLayout = layoutStore[`${report.id}:trend`] ?? {};
     const flowLayout = layoutStore[`${report.id}:flow`] ?? {};
-    const logoImage = COMPANY_LOGO_CACHE.get(report.logo);
+    const logoImage = report.logo
+      ? COMPANY_LOGO_CACHE.get(report.logo)
+      : undefined;
     if (trendRef.current) {
       renderTrend(
         trendRef.current,
@@ -2044,6 +2504,7 @@ export default function Home() {
         trendHitRegions.current,
         activeView === "trend" ? selectedKey : undefined,
         logoImage,
+        hoveredTrendIndex,
       );
     }
     if (flowRef.current) {
@@ -2058,7 +2519,18 @@ export default function Home() {
         logoImage,
       );
     }
-  }, [activeView, layoutStore, logoRevision, report, selectedKey]);
+    setRegionsByView({
+      trend: [...trendHitRegions.current],
+      flow: [...flowHitRegions.current],
+    });
+  }, [
+    activeView,
+    hoveredTrendIndex,
+    layoutStore,
+    logoRevision,
+    report,
+    selectedKey,
+  ]);
 
   function canvasPoint(
     event: ReactPointerEvent<HTMLCanvasElement>,
@@ -2082,6 +2554,28 @@ export default function Home() {
         [key]: nextOffset,
       },
     }));
+  }
+
+  function updateElementStyle(
+    key: string,
+    patch: Partial<ElementStyle>,
+    chartKey = activeChartKey,
+  ) {
+    setLayoutStore((current) => ({
+      ...current,
+      [chartKey]: {
+        ...(current[chartKey] ?? {}),
+        [key]: {
+          ...(current[chartKey]?.[key] ?? EMPTY_OFFSET),
+          ...patch,
+        },
+      },
+    }));
+  }
+
+  function selectElement(region: HitRegion) {
+    setSelectedKey(region.key);
+    setSelectedLabel(region.label);
   }
 
   function handlePointerDown(
@@ -2116,8 +2610,7 @@ export default function Home() {
       origin,
       region,
     };
-    setSelectedKey(region.key);
-    setSelectedLabel(region.label);
+    selectElement(region);
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -2125,6 +2618,34 @@ export default function Home() {
     event: ReactPointerEvent<HTMLCanvasElement>,
     type: "trend" | "flow",
   ) {
+    if (!editMode && type === "trend") {
+      const point = canvasPoint(event);
+      const chartStyle =
+        layoutStore[`${report.id}:trend`]?.["trend.chart"] ?? EMPTY_OFFSET;
+      const scale = clamp(chartStyle.scale ?? 1, 0.4, 2.5);
+      const plot = { x: 92, y: 258, w: 1442, h: 512 };
+      const centerX = plot.x + plot.w / 2;
+      const centerY = plot.y + (plot.h + 60) / 2;
+      const localX = centerX + (point.x - chartStyle.x - centerX) / scale;
+      const localY = centerY + (point.y - chartStyle.y - centerY) / scale;
+      if (
+        localX >= plot.x - 28 &&
+        localX <= plot.x + plot.w + 28 &&
+        localY >= plot.y &&
+        localY <= plot.y + plot.h + 40
+      ) {
+        const gap = plot.w / Math.max(1, report.trend.length - 1);
+        const nextIndex = clamp(
+          Math.round((localX - plot.x) / gap),
+          0,
+          report.trend.length - 1,
+        );
+        setHoveredTrendIndex(nextIndex);
+      } else {
+        setHoveredTrendIndex(undefined);
+      }
+      return;
+    }
     const drag = dragState.current;
     if (!editMode || !drag || drag.type !== type) return;
     const point = canvasPoint(event);
@@ -2195,6 +2716,16 @@ export default function Home() {
     setExportStatus("已恢复当前图表的自动排版");
   }
 
+  function resetSelectedElement() {
+    if (!selectedKey) return;
+    setLayoutStore((current) => {
+      const nextChart = { ...(current[activeChartKey] ?? {}) };
+      delete nextChart[selectedKey];
+      return { ...current, [activeChartKey]: nextChart };
+    });
+    setExportStatus(`已恢复“${selectedLabel}”的默认样式`);
+  }
+
   function setQuarterSpan(count: number) {
     const resolvedEndIndex = quarterlyCompany.records.findIndex(
       (record) => record.id === quarterRange.endId,
@@ -2215,10 +2746,10 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#studio" aria-label="FinCanvas 首页">
-          <span className="brand-mark">F</span>
+        <a className="brand" href="#studio" aria-label="EarningsCanvas 首页">
+          <span className="brand-mark">E</span>
           <span>
-            <strong>FinCanvas</strong>
+            <strong>EarningsCanvas</strong>
             <small>财报视觉工作台</small>
           </span>
         </a>
@@ -2238,8 +2769,8 @@ export default function Home() {
           </h1>
         </div>
         <p className="hero-copy">
-          选择公司、财报类型与报告区间，自动生成跨 15 年年度趋势、最近 5
-          年季度趋势和利润流向图。每张图都保留财期、单位、GAAP
+          选择公司、财报类型与报告区间，自动生成最长 15 年年度趋势、最多 20
+          季季度趋势和利润流向图。每张图都保留财期、单位、会计准则
           口径、截止日与来源，适合研究笔记和内容发布。
         </p>
       </section>
@@ -2276,7 +2807,9 @@ export default function Home() {
                 setSelectedLabel("");
               }}
             >
-              {REPORTS.map((item) => (
+              {COMPANY_PROFILES.filter((item) =>
+                COMPANY_IDS.includes(item.companyId),
+              ).map((item) => (
                 <option value={item.companyId} key={item.companyId}>
                   {item.name} · {item.ticker}
                 </option>
@@ -2300,8 +2833,8 @@ export default function Home() {
                 setSelectedLabel("");
               }}
             >
-              <option value="annual">年度财报 · 最近 15 年</option>
-              <option value="quarterly">季度财报 · 最近 5 年</option>
+              <option value="annual">年度财报 · 最长 15 年</option>
+              <option value="quarterly">季度财报 · 最多 20 季</option>
             </select>
           </div>
 
@@ -2439,8 +2972,14 @@ export default function Home() {
 
           <div className="report-chip">
             <span className="company-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={report.logo} alt={`${report.name} LOGO`} />
+              {report.logo ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={report.logo} alt={`${report.name} LOGO`} />
+              ) : (
+                <strong aria-label={`${report.name} 标识`}>
+                  {report.ticker.slice(0, 2)}
+                </strong>
+              )}
             </span>
             <div>
               <strong>
@@ -2461,9 +3000,9 @@ export default function Home() {
               <dt>数据口径</dt>
               <dd>
                 {report.mode === "annual"
-                  ? "年度 10-K"
-                  : "季度 10-Q / 10-K 推导"}{" "}
-                · GAAP · {report.unit}
+                  ? companyId === "tsm" ? "年度 IFRS" : "年度 10-K"
+                  : companyId === "tsm" ? "季度 IFRS" : "季度 10-Q / 10-K 推导"}{" "}
+                · {companyId === "tsm" ? "IFRS" : "GAAP"} · {report.unit}
               </dd>
             </div>
             <div>
@@ -2471,8 +3010,8 @@ export default function Home() {
               <dd>
                 <span className="verified-mark">
                   {report.mode === "annual"
-                    ? "SEC 主表勾稽"
-                    : `${report.selectedQuarterCount} 季 · SEC 主表勾稽`}
+                    ? companyId === "tsm" ? "公开主表勾稽" : "SEC 主表勾稽"
+                    : `${report.selectedQuarterCount} 季 · ${companyId === "tsm" ? "公开主表勾稽" : "SEC 主表勾稽"}`}
                 </span>
               </dd>
             </div>
@@ -2498,8 +3037,8 @@ export default function Home() {
           <div className="next-step">
             <span>口径说明</span>
             <p>
-              年度模式覆盖最近 15 个完整财年；季度模式覆盖最近 20
-              个完整季度。季度 Q4 由全年值减前三季度累计值推导，并在来源中明确标识。
+              年度模式最多覆盖 15 个完整财年；季度模式最多覆盖 20
+              个完整季度。实际长度取决于可核验的连续披露历史，推导值会在来源中明确标识。
             </p>
           </div>
         </aside>
@@ -2577,6 +3116,7 @@ export default function Home() {
             </div>
           </div>
 
+          <div className={`editor-workarea ${editMode ? "with-inspector" : ""}`}>
           <div className={`canvas-stage ${editMode ? "editing" : ""}`}>
             <div className="canvas-meta">
               <span>16:9</span>
@@ -2606,6 +3146,7 @@ export default function Home() {
                 }
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
+                onPointerLeave={() => setHoveredTrendIndex(undefined)}
                 onKeyDown={(event) =>
                   handleCanvasKeyDown(event, "trend")
                 }
@@ -2634,6 +3175,197 @@ export default function Home() {
                 aria-label={`${report.name} ${report.period} 利润流向图`}
               />
             </div>
+          </div>
+
+          {editMode && (
+            <aside className="element-inspector" data-testid="element-inspector">
+              <div className="inspector-heading">
+                <div>
+                  <span>元素编辑器</span>
+                  <strong>{selectedLabel || "选择一个元素"}</strong>
+                </div>
+                <span className="layer-count">{activeRegions.length} 层</span>
+              </div>
+
+              <label className="inspector-field">
+                <span>画布元素</span>
+                <select
+                  data-testid="element-layer-select"
+                  value={selectedKey}
+                  onChange={(event) => {
+                    const region = activeRegions.find(
+                      (item) => item.key === event.target.value,
+                    );
+                    if (region) selectElement(region);
+                  }}
+                >
+                  <option value="">点击画布或从这里选择</option>
+                  {activeRegions.map((region) => (
+                    <option value={region.key} key={region.key}>
+                      {activeLayout[region.key]?.hidden ? "○ " : "● "}
+                      {region.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {selectedRegion ? (
+                <>
+                  {selectedRegion.canEditText && (
+                    <label className="inspector-field">
+                      <span>文字内容</span>
+                      <textarea
+                        data-testid="element-text-input"
+                        rows={3}
+                        value={
+                          selectedStyle.text ??
+                          selectedRegion.textValue ??
+                          ""
+                        }
+                        onChange={(event) =>
+                          updateElementStyle(selectedKey, {
+                            text: event.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+
+                  <div className="inspector-grid">
+                    <label className="inspector-field">
+                      <span>X 位置</span>
+                      <input
+                        type="number"
+                        value={selectedStyle.x}
+                        onChange={(event) =>
+                          updateElementStyle(selectedKey, {
+                            x: Number(event.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                    <label className="inspector-field">
+                      <span>Y 位置</span>
+                      <input
+                        type="number"
+                        value={selectedStyle.y}
+                        onChange={(event) =>
+                          updateElementStyle(selectedKey, {
+                            y: Number(event.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  <label className="inspector-field range-field">
+                    <span>
+                      尺寸 <strong>{Math.round((selectedStyle.scale ?? 1) * 100)}%</strong>
+                    </span>
+                    <input
+                      type="range"
+                      min="40"
+                      max="250"
+                      value={(selectedStyle.scale ?? 1) * 100}
+                      onChange={(event) =>
+                        updateElementStyle(selectedKey, {
+                          scale: Number(event.target.value) / 100,
+                        })
+                      }
+                    />
+                  </label>
+
+                  <label className="inspector-field range-field">
+                    <span>
+                      透明度 <strong>{Math.round((selectedStyle.opacity ?? 1) * 100)}%</strong>
+                    </span>
+                    <input
+                      type="range"
+                      min="8"
+                      max="100"
+                      value={(selectedStyle.opacity ?? 1) * 100}
+                      onChange={(event) =>
+                        updateElementStyle(selectedKey, {
+                          opacity: Number(event.target.value) / 100,
+                        })
+                      }
+                    />
+                  </label>
+
+                  {selectedRegion.defaultColor && (
+                    <label className="inspector-field color-field">
+                      <span>元素颜色</span>
+                      <span>
+                        <input
+                          type="color"
+                          value={
+                            selectedStyle.color ??
+                            selectedRegion.defaultColor
+                          }
+                          onChange={(event) =>
+                            updateElementStyle(selectedKey, {
+                              color: event.target.value,
+                            })
+                          }
+                        />
+                        {selectedStyle.color ?? selectedRegion.defaultColor}
+                      </span>
+                    </label>
+                  )}
+
+                  <div className="nudge-control" aria-label="微调元素位置">
+                    <span>位置微调</span>
+                    <div>
+                      {[
+                        ["←", -10, 0],
+                        ["↑", 0, -10],
+                        ["↓", 0, 10],
+                        ["→", 10, 0],
+                      ].map(([label, x, y]) => (
+                        <button
+                          type="button"
+                          key={String(label)}
+                          onClick={() =>
+                            updateElementStyle(selectedKey, {
+                              x: selectedStyle.x + Number(x),
+                              y: selectedStyle.y + Number(y),
+                            })
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="inspector-actions">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateElementStyle(selectedKey, {
+                          hidden: !selectedStyle.hidden,
+                        })
+                      }
+                    >
+                      {selectedStyle.hidden ? "显示元素" : "隐藏元素"}
+                    </button>
+                    <button type="button" onClick={resetSelectedElement}>
+                      恢复此元素
+                    </button>
+                  </div>
+
+                  <p className="inspector-note">
+                    财务数值保持锁定；所有文字、标识、图表和形状都可移动、缩放或隐藏。
+                  </p>
+                </>
+              ) : (
+                <div className="inspector-empty">
+                  <span>↖</span>
+                  <p>点击图片中的任意内容，开始编辑。</p>
+                </div>
+              )}
+            </aside>
+          )}
           </div>
 
           <div className="studio-footer">
@@ -2674,7 +3406,7 @@ export default function Home() {
       </section>
 
       <footer className="page-footer">
-        <p>FinCanvas / 财报视觉工作台</p>
+        <p>EarningsCanvas / 财报视觉工作台</p>
         <p>首版样本仅用于产品演示，不构成投资建议。</p>
       </footer>
     </main>

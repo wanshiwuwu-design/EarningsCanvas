@@ -23,13 +23,13 @@ async function render() {
   );
 }
 
-test("server-renders the FinCanvas product shell", async () => {
+test("server-renders the EarningsCanvas product shell", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>FinCanvas｜财报视觉工作台<\/title>/i);
+  assert.match(html, /<title>EarningsCanvas｜财报视觉工作台<\/title>/i);
   assert.match(html, /财报视觉工作台/);
   assert.match(html, /选一家公司/);
   assert.match(html, /分部营收趋势/);
@@ -66,7 +66,24 @@ test("keeps source provenance and export behavior in the client", async () => {
   assert.match(page, /buildAnnualReport/);
   assert.match(page, /buildQuarterlyReport/);
   assert.match(page, /initialQuarterRange/);
-  assert.match(page, /季度财报 · 最近 5 年/);
+  assert.match(page, /季度财报 · 最多 20 季/);
+  for (const ticker of [
+    "AAPL",
+    "AMZN",
+    "META",
+    "TSLA",
+    "TSM",
+    "AVGO",
+    "INTC",
+    "AMD",
+    "BRK.B",
+  ]) {
+    assert.match(page, new RegExp(`ticker: "${ticker.replace(".", "\\.")}"`));
+  }
+  assert.match(page, /hoveredTrendIndex/);
+  assert.match(page, /setHoveredTrendIndex\(nextIndex\)/);
+  assert.match(page, /onPointerLeave=\{\(\) => setHoveredTrendIndex\(undefined\)\}/);
+  assert.match(page, /悬停/);
   assert.match(page, /近 \{count\} 季/);
   assert.match(page, /trendKind: "lines"/);
   assert.match(page, /canvas\.toDataURL/);
@@ -81,7 +98,8 @@ test("keeps source provenance and export behavior in the client", async () => {
   assert.match(page, /flow\.expense\.\$\{index\}/);
   assert.match(page, /由主表差额推导/);
   assert.match(page, /flow\.diagram-logo/);
-  assert.match(page, /LAYOUT_STORAGE_KEY = "fincanvas-layouts-v1"/);
+  assert.match(page, /LAYOUT_STORAGE_KEY = "earningscanvas-layouts-v2"/);
+  assert.match(page, /LEGACY_LAYOUT_STORAGE_KEY = "fincanvas-layouts-v1"/);
   assert.match(page, /logo: "\/logos\/microsoft\.svg"/);
   assert.match(page, /logo: "\/logos\/nvidia\.png"/);
   assert.match(page, /logo: "\/logos\/google-g\.svg"/);
@@ -92,12 +110,22 @@ test("keeps source provenance and export behavior in the client", async () => {
   assert.match(page, /function handlePointerMove/);
   assert.match(page, /function resetActiveLayout/);
   assert.match(page, /data-testid="edit-layout-button"/);
+  assert.match(page, /data-testid="element-inspector"/);
+  assert.match(page, /data-testid="element-layer-select"/);
+  assert.match(page, /data-testid="element-text-input"/);
+  assert.match(page, /type="range"/);
+  assert.match(page, /type="color"/);
+  assert.match(page, /function updateElementStyle/);
+  assert.match(page, /hidden: !selectedStyle\.hidden/);
+  assert.match(page, /scale\?: number/);
+  assert.match(page, /opacity\?: number/);
+  assert.match(page, /canEditText\?: boolean/);
   assert.match(page, /await downloadCanvas\(/);
   assert.match(layout, /lang="zh-CN"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
 });
 
-test("bundles 20 audited SEC quarters for every company", async () => {
+test("bundles audited quarterly history for all twelve companies", async () => {
   const quarterly = JSON.parse(
     await readFile(
       new URL("../app/quarterly-financials.json", import.meta.url),
@@ -105,11 +133,25 @@ test("bundles 20 audited SEC quarters for every company", async () => {
     ),
   );
 
-  assert.equal(quarterly.snapshot, "2026-07-30");
-  for (const companyId of ["msft", "nvda", "goog"]) {
+  assert.equal(quarterly.snapshot, "2026-08-01");
+  const expectedCounts = {
+    msft: 20,
+    aapl: 20,
+    nvda: 20,
+    goog: 20,
+    amzn: 20,
+    meta: 20,
+    tsla: 20,
+    tsm: 20,
+    avgo: 20,
+    intc: 20,
+    amd: 20,
+    brk: 20,
+  };
+  for (const [companyId, expectedCount] of Object.entries(expectedCounts)) {
     const records = quarterly.companies[companyId].records;
-    assert.equal(records.length, 20);
-    assert.equal(new Set(records.map((record) => record.id)).size, 20);
+    assert.equal(records.length, expectedCount);
+    assert.equal(new Set(records.map((record) => record.id)).size, expectedCount);
     for (const record of records) {
       assert.match(record.id, /^\d{4}-q[1-4]$/);
       assert.ok(["reported", "derived-q4"].includes(record.dataStatus));
@@ -146,7 +188,7 @@ test("bundles 20 audited SEC quarters for every company", async () => {
   }
 });
 
-test("bundles 15 complete SEC annual periods for every company", async () => {
+test("bundles audited annual history for all twelve companies", async () => {
   const annual = JSON.parse(
     await readFile(
       new URL("../app/annual-financials.json", import.meta.url),
@@ -154,10 +196,24 @@ test("bundles 15 complete SEC annual periods for every company", async () => {
     ),
   );
 
-  assert.equal(annual.snapshot, "2026-07-30");
-  for (const companyId of ["msft", "nvda", "goog"]) {
+  assert.equal(annual.snapshot, "2026-08-01");
+  const expectedCounts = {
+    msft: 15,
+    aapl: 15,
+    nvda: 15,
+    goog: 15,
+    amzn: 15,
+    meta: 15,
+    tsla: 15,
+    tsm: 13,
+    avgo: 15,
+    intc: 15,
+    amd: 15,
+    brk: 15,
+  };
+  for (const [companyId, expectedCount] of Object.entries(expectedCounts)) {
     const records = annual.companies[companyId].records;
-    assert.equal(records.length, 15);
+    assert.equal(records.length, expectedCount);
     for (const record of records) {
       assert.ok(
         Math.abs(
