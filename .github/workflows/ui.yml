@@ -1,0 +1,30 @@
+name: EarningsCanvas browser test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ui.yml'
+      - 'tests/browser.mjs'
+      - 'app/*.tsx'
+      - 'app/*.css'
+      - 'app/*.ts'
+      - 'worker/index.ts'
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Run the production front end in Chrome
+        run: |
+          mkdir -p .qa
+          npm install --prefix .qa --no-audit --no-fund --ignore-scripts react@19.2.6 react-dom@19.2.6 esbuild@0.28.1 playwright-core@1.61.1
+          node tests/browser.mjs
