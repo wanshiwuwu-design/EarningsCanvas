@@ -1,35 +1,29 @@
 # EarningsCanvas 财报视觉工作台
 
-EarningsCanvas 是一个将公司财报数据转换为可编辑、可发布图片的网页工具。
+[原站入口](https://fincanvas-earnings-studio.garfield-wu.chatgpt.site/) · [自动更新记录](https://github.com/wanshiwuwu-design/EarningsCanvas/actions/workflows/financials.yml)
 
-[在线预览 EarningsCanvas](https://fincanvas-earnings-studio.garfield-wu.chatgpt.site/)
+支持微软、苹果、英伟达、Alphabet、亚马逊、Meta、特斯拉、台积电、博通、英特尔、AMD 和伯克希尔。默认展示近 8 季，支持 20 季区间、最长 15 年的年度趋势、同比、利润流向、明细表、图层编辑和 1920 × 1080 PNG 导出。
 
-选择公司、年度或季度区间后，页面会自动生成：
+## 财报更新
 
-- 最近 15 年年度核心财务趋势
-- 最近 5 年、最多 20 个季度的财务趋势
-- 鼠标悬停查看每个年度或季度的具体财务数据
-- 含成本和费用明细的利润流向图
-- 1920 × 1080 高清 PNG
+GitHub Actions 在北京时间每日 08:23 与 20:23 计划运行，支持手动启动。它以 10-Q/10-K 和台湾证交所为来源，首选 SEC Companyfacts，必要时读取官方夜间归档。SEC_USER_AGENT 可配置为带组织名和联系地址的仓库变量。第三方网站 Stock Analysis 仅辅助比对已收录的财期及关键金额，不作为写入新数据的依据。任务延迟、报表未完成结构化申报、被数据源限流、年报晚于业绩公告等均可能延后入库。
 
-目前内置微软、苹果、英伟达、Alphabet、亚马逊、Meta、特斯拉、台积电、博通、英特尔、AMD 与伯克希尔。多数公司覆盖最近 15 个年度和 20 个季度；台积电采用 IFRS 与新台币口径，伯克希尔使用适合综合企业的合同营收和税前利润口径。所有样本均明确标注财期、会计准则、币种、数据截止日与来源；图中文字、标识和主要节点支持拖动编辑。
+- 数据分别保存在 app/annual-financials.json 和 app/quarterly-financials.json，金额单位为报告货币的十亿。feed/manifest.json 为数据校验值和上次检查状态。只有校验通过的同版本数据会显示，失败会保留已有值。
+- 台湾采用当地 IFRS 合并口径和归母净利润。累计数按同一会计年度差分。伯克希尔展示客户合同营收、合并税前利润、所得税和归母净利润。
+- 页面首次加载、回到前台和可见时每 15 分钟读取清单，按需取数。可点同步立即读取。原站需发布含此读取逻辑的版本一次，以后数据更新不需要重新部署。
+- 数据已于 2026 年 12 月 20 日按原始披露回填。后续更新以各公司的实际申报和核验状态为准。
 
-数据为历史快照，不是实时行情，也不构成投资建议。
+## 核验和运行
 
-## 本地运行
+Node.js 22.13+。财报同步与解析测试只依赖 Node 标准库和 Python 3。网页使用 pnpm 安装依赖。
 
-需要 Node.js 22.13 或更高版本与 pnpm。
-
-```bash
-pnpm install
+```sh
+node --test feed/*.test.mjs
+node feed/sync.mjs --check
+node feed/sync.mjs
+pnpm install --frozen-lockfile
 pnpm dev
+pnpm test
 ```
 
-## 验证
-
-```bash
-pnpm build
-node --test tests/rendered-html.test.mjs
-```
-
-主要页面代码位于 `app/page.tsx`，视觉样式位于 `app/globals.css`。
+数据仅供研究。业绩报告期按各公司财年标注。跨公司比较前请核对截止日、币种与会计口径。

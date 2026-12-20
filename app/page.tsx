@@ -8,8 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
-import annualFinancialsJson from "./annual-financials.json";
-import quarterlyFinancialsJson from "./quarterly-financials.json";
+import {Icon,Mark,Spark} from "./visuals";
+import {useFeed} from "./use-feed";
 
 type Segment = {
   name: string;
@@ -101,6 +101,7 @@ type CompanyReport = CompanyProfile & {
 
 type AnnualRecord = {
   fiscalYear: number;
+  sourceUrl?: string; form?: string; sourceType?: string; sourceDate?: string; pretaxIncome?: number; ytdDerived?: boolean;
   endDate: string;
   filedDate: string;
   revenue: number;
@@ -131,8 +132,6 @@ type AnnualFinancials = {
   companies: Record<CompanyId, AnnualCompany>;
 };
 
-const ANNUAL_FINANCIALS = annualFinancialsJson as AnnualFinancials;
-
 type QuarterlyRecord = AnnualRecord & {
   id: string;
   quarter: number;
@@ -155,177 +154,11 @@ type QuarterlyFinancials = {
   companies: Record<CompanyId, QuarterlyCompany>;
 };
 
-const QUARTERLY_FINANCIALS =
-  quarterlyFinancialsJson as QuarterlyFinancials;
-
-const REPORTS: CompanyReport[] = [
-  {
-    id: "msft-fy24-q4",
-    companyId: "msft",
-    mode: "quarterly",
-    name: "微软",
-    ticker: "MSFT",
-    logo: "/logos/microsoft.svg",
-    period: "Q4 FY24",
-    endDate: "2024年6月30日",
-    cutoff: "2024年7月30日",
-    unit: "十亿美元",
-    accent: "#0876b9",
-    trendKind: "stacked",
-    trendTitle: "分部营收趋势",
-    segments: [
-      { name: "智能云", color: "#16a6df" },
-      { name: "生产力与业务流程", color: "#78b900" },
-      { name: "更多个人计算", color: "#f4b312" },
-    ],
-    trend: [
-      { label: "Q1 FY23", values: [20.3, 16.5, 13.3] },
-      { label: "Q2 FY23", values: [21.5, 17.0, 14.2] },
-      { label: "Q3 FY23", values: [22.1, 17.5, 13.3] },
-      { label: "Q4 FY23", values: [24.0, 18.3, 13.9] },
-      { label: "Q1 FY24", values: [24.3, 18.6, 13.7] },
-      { label: "Q2 FY24", values: [25.9, 19.2, 16.9] },
-      { label: "Q3 FY24", values: [26.7, 19.6, 15.6] },
-      { label: "Q4 FY24", values: [28.5, 20.3, 15.9] },
-    ],
-    flow: {
-      revenue: 64.727,
-      costRevenue: 19.684,
-      grossProfit: 45.043,
-      expenses: [
-        { name: "研发", value: 8.056 },
-        { name: "销售与市场", value: 6.816 },
-        { name: "一般及行政", value: 2.246 },
-      ],
-      operatingIncome: 27.925,
-      otherIncome: -0.675,
-      tax: 5.214,
-      netIncome: 22.036,
-    },
-    source: {
-      primary: "Microsoft Investor Relations",
-      primaryUrl:
-        "https://www.microsoft.com/en-us/investor/earnings/fy-2024-q4/press-release-webcast",
-      secondary: "SEC EDGAR · Microsoft 10-K",
-      secondaryUrl:
-        "https://www.sec.gov/edgar/browse/?CIK=789019&owner=exclude",
-    },
-    note: "GAAP 口径；分部营收按公司披露口径整理，四舍五入后合计可能存在尾差。",
-  },
-  {
-    id: "nvda-fy25-q4",
-    companyId: "nvda",
-    mode: "quarterly",
-    name: "英伟达",
-    ticker: "NVDA",
-    logo: "/logos/nvidia.png",
-    period: "Q4 FY25",
-    endDate: "2025年1月26日",
-    cutoff: "2025年2月26日",
-    unit: "十亿美元",
-    accent: "#4f7d20",
-    trendKind: "stacked",
-    trendTitle: "分部营收趋势",
-    segments: [
-      { name: "数据中心", color: "#76b900" },
-      { name: "游戏", color: "#2a7f62" },
-      { name: "专业可视化", color: "#41a7c6" },
-      { name: "汽车", color: "#f0a44a" },
-      { name: "OEM 与其他", color: "#9aa4ad" },
-    ],
-    trend: [
-      { label: "Q1 FY24", values: [4.284, 2.24, 0.295, 0.296, 0.077] },
-      { label: "Q2 FY24", values: [10.323, 2.486, 0.379, 0.253, 0.066] },
-      { label: "Q3 FY24", values: [14.514, 2.856, 0.416, 0.261, 0.073] },
-      { label: "Q4 FY24", values: [18.404, 2.865, 0.463, 0.281, 0.078] },
-      { label: "Q1 FY25", values: [22.563, 2.647, 0.427, 0.329, 0.078] },
-      { label: "Q2 FY25", values: [26.272, 2.88, 0.454, 0.346, 0.088] },
-      { label: "Q3 FY25", values: [30.771, 3.279, 0.486, 0.449, 0.097] },
-      { label: "Q4 FY25", values: [35.58, 2.544, 0.511, 0.57, 0.126] },
-    ],
-    flow: {
-      revenue: 39.331,
-      costRevenue: 10.608,
-      grossProfit: 28.723,
-      expenses: [
-        { name: "研发", value: 3.714 },
-        { name: "销售、一般及行政", value: 0.975 },
-      ],
-      operatingIncome: 24.034,
-      otherIncome: 0.566,
-      tax: 2.509,
-      netIncome: 22.091,
-    },
-    source: {
-      primary: "NVIDIA Investor Relations",
-      primaryUrl:
-        "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-Fourth-Quarter-and-Fiscal-2025/default.aspx",
-      secondary: "SEC EDGAR · NVIDIA 10-K",
-      secondaryUrl:
-        "https://www.sec.gov/edgar/browse/?CIK=1045810&owner=exclude",
-    },
-    note: "GAAP 口径；市场平台营收来自公司季度营收趋势表。",
-  },
-  {
-    id: "goog-2024-q4",
-    companyId: "goog",
-    mode: "quarterly",
-    name: "Alphabet",
-    ticker: "GOOGL",
-    logo: "/logos/google-g.svg",
-    period: "Q4 2024",
-    endDate: "2024年12月31日",
-    cutoff: "2025年2月4日",
-    unit: "十亿美元",
-    accent: "#2f6c57",
-    trendKind: "stacked",
-    trendTitle: "分部营收趋势",
-    segments: [
-      { name: "Google 服务", color: "#4285f4" },
-      { name: "Google Cloud", color: "#34a853" },
-      { name: "Other Bets", color: "#fbbc04" },
-    ],
-    trend: [
-      { label: "Q1 2023", values: [61.47, 7.454, 0.288] },
-      { label: "Q2 2023", values: [66.285, 8.031, 0.285] },
-      { label: "Q3 2023", values: [67.986, 8.411, 0.297] },
-      { label: "Q4 2023", values: [76.311, 9.192, 0.657] },
-      { label: "Q1 2024", values: [70.398, 9.574, 0.495] },
-      { label: "Q2 2024", values: [73.928, 10.347, 0.365] },
-      { label: "Q3 2024", values: [76.51, 11.353, 0.388] },
-      { label: "Q4 2024", values: [84.09, 11.955, 0.4] },
-    ],
-    flow: {
-      revenue: 96.469,
-      costRevenue: 40.586,
-      grossProfit: 55.883,
-      expenses: [
-        { name: "研发", value: 13.551 },
-        { name: "销售与市场", value: 6.468 },
-        { name: "一般及行政", value: 4.892 },
-      ],
-      operatingIncome: 30.972,
-      otherIncome: 3.038,
-      tax: 7.474,
-      netIncome: 26.536,
-    },
-    source: {
-      primary: "Alphabet Investor Relations",
-      primaryUrl:
-        "https://abc.xyz/investor/news/news-details/2025/Alphabet-Announces-Fourth-Quarter-2024-and-Fiscal-Year-Results-02-04-2025/default.aspx",
-      secondary: "SEC EDGAR · Alphabet 10-K",
-      secondaryUrl:
-        "https://www.sec.gov/edgar/browse/?CIK=1652044&owner=exclude",
-    },
-    note: "GAAP 口径；分部合计与总营收的微小差额来自套期保值收益等未分配项目。",
-  },
-];
-
 const COMPANY_PROFILES: CompanyProfile[] = [
-  REPORTS[0],
+  { companyId:"msft", name:"微软", ticker:"MSFT", unit:"十亿美元", accent:"#097568", logo: "/logos/microsoft.svg" },
   { companyId: "aapl", name: "苹果", ticker: "AAPL", unit: "十亿美元", accent: "#1d252c" },
-  REPORTS[1],
-  REPORTS[2],
+  { companyId:"nvda", name:"英伟达", ticker:"NVDA", unit:"十亿美元", accent:"#4f810e", logo: "/logos/nvidia.png" },
+  { companyId:"goog", name:"Alphabet", ticker:"GOOGL", unit:"十亿美元", accent:"#3465d9", logo: "/logos/google-g.svg" },
   { companyId: "amzn", name: "亚马逊", ticker: "AMZN", unit: "十亿美元", accent: "#c46a14" },
   { companyId: "meta", name: "Meta", ticker: "META", unit: "十亿美元", accent: "#1c6fb8" },
   { companyId: "tsla", name: "特斯拉", ticker: "TSLA", unit: "十亿美元", accent: "#b62f33" },
@@ -337,17 +170,17 @@ const COMPANY_PROFILES: CompanyProfile[] = [
 ];
 
 const ANNUAL_METRICS: Segment[] = [
-  { name: "营收", color: "#1677aa" },
-  { name: "毛利润", color: "#63a83d" },
-  { name: "营业利润", color: "#15956a" },
-  { name: "净利润", color: "#d49121" },
+  { name: "营收", color: "#087f73" },
+  { name: "毛利润", color: "#4676d6" },
+  { name: "营业利润", color: "#9461ce" },
+  { name: "净利润", color: "#de902a" },
 ];
 
 const BERKSHIRE_METRICS: Segment[] = [
-  { name: "合同营收", color: "#1677aa" },
-  { name: "税前利润", color: "#63a83d" },
-  { name: "所得税", color: "#15956a" },
-  { name: "净利润", color: "#d49121" },
+  { name: "合同营收", color: "#087f73" },
+  { name: "税前利润", color: "#4676d6" },
+  { name: "所得税", color: "#9461ce" },
+  { name: "净利润", color: "#de902a" },
 ];
 
 function metricsForCompany(companyId: CompanyId) {
@@ -358,7 +191,7 @@ function trendValues(companyId: CompanyId, record: AnnualRecord) {
   return companyId === "brk"
     ? [
         record.revenue,
-        record.operatingIncome + record.otherIncome,
+        record.pretaxIncome ?? record.operatingIncome,
         record.incomeTax,
         record.netIncome,
       ]
@@ -373,7 +206,7 @@ function trendValues(companyId: CompanyId, record: AnnualRecord) {
 function flowRecord(companyId: CompanyId, record: AnnualRecord) {
   if (companyId !== "brk") return record;
   const pretaxIncome =
-    Math.round((record.operatingIncome + record.otherIncome) * 1000) / 1000;
+    record.pretaxIncome ?? record.operatingIncome;
   return {
     ...record,
     costRevenue:
@@ -382,7 +215,7 @@ function flowRecord(companyId: CompanyId, record: AnnualRecord) {
     operatingExpenses: 0,
     expenses: [],
     operatingIncome: pretaxIncome,
-    otherIncome: 0,
+    otherIncome: record.otherIncome,
   };
 }
 
@@ -412,9 +245,10 @@ function quarterLabel(record: QuarterlyRecord) {
 
 function initialQuarterRange(
   companyId: CompanyReport["companyId"],
+  data: QuarterlyFinancials,
   count = 8,
 ) {
-  const records = QUARTERLY_FINANCIALS.companies[companyId].records;
+  const records = data.companies[companyId].records;
   return {
     startId: records[Math.max(0, records.length - count)].id,
     endId: records.at(-1)!.id,
@@ -425,6 +259,7 @@ function buildQuarterlyReport(
   companyId: CompanyReport["companyId"],
   startId: string,
   endId: string,
+  QUARTERLY_FINANCIALS: QuarterlyFinancials,
 ): CompanyReport {
   const base =
     COMPANY_PROFILES.find((item) => item.companyId === companyId) ??
@@ -481,7 +316,7 @@ function buildQuarterlyReport(
       firstLabel === lastLabel ? firstLabel : `${firstLabel}—${lastLabel}`,
     selectedQuarterCount: selectedRecords.length,
     endDate: chineseDate(selected.endDate),
-    cutoff: chineseDate(QUARTERLY_FINANCIALS.snapshot),
+    cutoff: chineseDate(selected.filedDate || selected.sourceDate || selected.endDate),
     trendKind: "lines",
     trendTitle: `${selectedRecords.length}季核心财务趋势`,
     selectedTrendIndex: selectedRecords.length - 1,
@@ -490,7 +325,7 @@ function buildQuarterlyReport(
       label: quarterLabel(record),
       values: trendValues(companyId, record),
     })),
-    flowSegments: [{ name: "季度营收", color: base.accent }],
+    flowSegments: [{ name: companyId==="brk"?"合同营收":"季度营收", color: base.accent }],
     flowInputs: [selectedForFlow.revenue],
     flow: {
       revenue: selectedForFlow.revenue,
@@ -522,8 +357,8 @@ function buildQuarterlyReport(
     source:
       companyId === "tsm"
         ? {
-            primary: "FinMind · 台积电单季财务",
-            primaryUrl: "https://finmindtrade.com/analysis/#/data/api",
+            primary: selected.sourceType==="twse-ytd"?"台湾证交所 · 单季换算":"台积电 · 季度财报",
+            primaryUrl: selected.sourceUrl || `https://investor.tsmc.com/english/quarterly-results/${selected.fiscalYear}/q${selected.quarter}`,
             secondary: "TSMC Investor Relations",
             secondaryUrl: "https://investor.tsmc.com/english/quarterly-results",
           }
@@ -531,24 +366,25 @@ function buildQuarterlyReport(
             primary: `SEC EDGAR · ${lastLabel} ${
               selected.dataStatus === "derived-q4"
                 ? "10-K 推导单季"
-                : "10-Q 单季数据"
+                : selected.form==="8-K"?"8-K 业绩公告":selected.quarter===4?"10-K 单季数据":"10-Q 单季数据"
             }`,
-            primaryUrl: `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
+            primaryUrl: selected.sourceUrl || `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
             secondary: "StockAnalysis · Quarterly Financials",
             secondaryUrl: `${STOCK_ANALYSIS_URLS[companyId]}?p=quarterly`,
           },
     note:
       companyId === "tsm"
-        ? "台积电采用 IFRS、单位为十亿新台币；单季值来自台湾公开财务数据并与公司季报核对，利润流向展示所选区间末季。"
+        ? "台湾 IFRS 合并报表，金额为十亿新台币。净利润取归母值，交易所累计值扣除上期累计数后计入单季。"
         : companyId === "brk"
           ? "伯克希尔为综合企业，不使用缺乏可比性的标准毛利或营业利润；趋势改列 SEC 客户合同营收、税前利润、所得税与净利润，覆盖最近 20 个季度。合同营收不等同于含保险及投资项目的媒体汇总总营收。"
-          : "季度 GAAP 主表口径；最近 20 个完整季度可连续拉选。Q1–Q3 采用 10-Q 单季值，Q4 由 10-K 全年值减前三季度累计值推导；利润流向展示所选区间末季。",
+          : "采用美国通用会计准则。第四季度优先采用单季披露，缺少单季值时用全年减去前三季。营业外及归属调整包含权益法、少数股东等项目。",
   };
 }
 
 function buildAnnualReport(
   companyId: CompanyReport["companyId"],
   fiscalYear: number,
+  ANNUAL_FINANCIALS: AnnualFinancials,
 ): CompanyReport {
   const base =
     COMPANY_PROFILES.find((item) => item.companyId === companyId) ??
@@ -575,7 +411,7 @@ function buildAnnualReport(
     mode: "annual",
     period: `FY${selected.fiscalYear} 年度`,
     endDate: chineseDate(selected.endDate),
-    cutoff: chineseDate(ANNUAL_FINANCIALS.snapshot),
+    cutoff: chineseDate(selected.filedDate || selected.sourceDate || selected.endDate),
     trendKind: "lines",
     trendTitle: `${annualCompany.records.length}年核心财务趋势`,
     selectedTrendIndex: selectedIndex,
@@ -584,7 +420,7 @@ function buildAnnualReport(
       label: `FY${String(record.fiscalYear).slice(-2)}`,
       values: trendValues(companyId, record),
     })),
-    flowSegments: [{ name: "年度营收", color: base.accent }],
+    flowSegments: [{ name: companyId==="brk"?"合同营收":"年度营收", color: base.accent }],
     flowInputs: [selectedForFlow.revenue],
     flow: {
       revenue: selectedForFlow.revenue,
@@ -608,31 +444,31 @@ function buildAnnualReport(
     source:
       companyId === "tsm"
         ? {
-            primary: "FinMind · 台积电年度财务",
-            primaryUrl: "https://finmindtrade.com/analysis/#/data/api",
-            secondary: "TSMC Annual Reports",
-            secondaryUrl: "https://investor.tsmc.com/english/annual-reports",
+            primary: selected.sourceType==="twse-ytd"?"台湾证交所 · 年度报表":"台积电 · 年度财报",
+            primaryUrl: selected.sourceUrl || "https://investor.tsmc.com/english/annual-reports",
+            secondary: "台湾证交所",
+            secondaryUrl: "https://mops.twse.com.tw/",
           }
         : {
             primary: `SEC EDGAR · ${selected.fiscalYear} 年度 10-K 数据`,
-            primaryUrl: `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
+            primaryUrl: selected.sourceUrl || `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
             secondary: "StockAnalysis · Annual Financials",
             secondaryUrl: STOCK_ANALYSIS_URLS[companyId],
           },
     note:
       companyId === "tsm"
-        ? "年度 IFRS 主表口径；当前公开单季序列可汇总 13 个完整年度，金额单位为十亿新台币，并与公司年报核对。"
+        ? "台积电采用台湾本地合并口径，金额为十亿新台币。净利润取归母值。"
         : companyId === "brk"
-          ? "伯克希尔为综合企业，不使用缺乏可比性的标准毛利或营业利润；趋势改列 SEC 客户合同营收、税前利润、所得税与净利润，覆盖最近 15 个年度。合同营收不等同于含保险及投资项目的媒体汇总总营收。"
-          : "年度 GAAP 主表口径；历史数采用 SEC 最新 10-K 比较数。成本、营业费用与营业外项目按主表勾稽推导；分部定义变化较大，不做跨 15 年硬拼接。",
+          ? "伯克希尔为综合企业，不使用缺乏可比性的标准毛利或营业利润；趋势改列 SEC 客户合同营收、税前利润、所得税与净利润，按完整年度展示。合同营收不等同于含保险及投资项目的媒体汇总总营收。"
+          : "取自美国通用会计准则年度报表，成本和费用可由主表差额推导。营业外及归属调整包含权益法、少数股东等项目。",
   };
 }
 
-const BG = "#f7f6f2";
+const BG = "#ffffff";
 const MUTED = "#6c7780";
 const GRID = "#dce3e7";
-const GREEN = "#21a83b";
-const RED = "#dc3b3b";
+const GREEN = "#0c957a";
+const RED = "#d45d57";
 const FONT =
   '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif';
 
@@ -776,8 +612,8 @@ function drawSelectedRegion(
   if (!region) return;
 
   ctx.save();
-  ctx.strokeStyle = "#1677aa";
-  ctx.fillStyle = "#1677aa12";
+  ctx.strokeStyle = "#087f73";
+  ctx.fillStyle = "#087f7312";
   ctx.lineWidth = 2;
   ctx.setLineDash([7, 5]);
   ctx.beginPath();
@@ -791,7 +627,7 @@ function drawSelectedRegion(
   ctx.fill();
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#1677aa";
+  ctx.fillStyle = "#087f73";
   [
     [region.x - 6, region.y - 6],
     [region.x + region.width + 6, region.y - 6],
@@ -808,7 +644,7 @@ function drawSelectedRegion(
 function money(value: number, digits = 1) {
   const abs = Math.abs(value);
   const formatted = abs.toFixed(digits).replace(/\.0$/, "");
-  return `${value < 0 ? "−" : ""}$${formatted}B`;
+  return `${value < 0 ? "−" : ""}${formatted}`;
 }
 
 function valueLabel(value: number) {
@@ -921,7 +757,7 @@ function drawUnitBadge(
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillStyle = report.accent;
-  ctx.font = `700 11px ${FONT}`;
+  ctx.font = `700 14px ${FONT}`;
   ctx.fillText("单位", x + 13, y + height / 2 + 0.5);
 
   ctx.strokeStyle = "#cbd7d3";
@@ -1090,7 +926,7 @@ function drawFooter(
   hitRegions?: HitRegion[],
 ) {
   const sourceKey = `${prefix}.footer-source`;
-  const sourceText = `来源：${report.source.primary} / ${report.source.secondary} · GAAP · 数据快照 ${report.cutoff}`;
+  const sourceText = `来源：${report.source.primary} / ${report.source.secondary} · ${report.companyId==="tsm"?"IFRS":"US GAAP"} · ${report.cutoff}`;
   drawMovable(
     ctx,
     layout,
@@ -1100,7 +936,7 @@ function drawFooter(
     hitRegions,
     () => {
       ctx.fillStyle = elementColor(layout, sourceKey, "#83909a");
-      ctx.font = `500 14px ${FONT}`;
+      ctx.font = `500 16px ${FONT}`;
       ctx.textAlign = "left";
       ctx.fillText(elementText(layout, sourceKey, sourceText), 58, height - 30);
     },
@@ -1122,7 +958,7 @@ function drawFooter(
     hitRegions,
     () => {
       ctx.fillStyle = elementColor(layout, signatureKey, "#83909a");
-      ctx.font = `500 14px ${FONT}`;
+      ctx.font = `500 16px ${FONT}`;
       ctx.textAlign = "right";
       ctx.fillText(
         elementText(layout, signatureKey, "EarningsCanvas · 财报视觉工作台"),
@@ -1267,7 +1103,7 @@ function renderTrend(
         ctx.beginPath();
         ctx.roundRect(legendX, 132, 18, 18, 5);
         ctx.fill();
-        ctx.font = `700 17px ${FONT}`;
+        ctx.font = `700 20px ${FONT}`;
         ctx.fillText(
           elementText(layout, key, segment.name),
           legendX + 27,
@@ -1315,21 +1151,24 @@ function renderTrend(
     report.trendKind === "stacked"
       ? Math.max(...totals)
       : Math.max(...report.trend.flatMap((point) => point.values));
-  const step = niceAxisStep(maxValue);
-  const axisMax = Math.ceil(maxValue / step) * step;
+  const minValue=Math.min(0,...report.trend.flatMap(p=>p.values));
+  const step = niceAxisStep(maxValue-minValue);
+  const axisMin=Math.floor(minValue/step)*step;
+  const axisMax = Math.max(step,Math.ceil(maxValue / step) * step);
+  const scaleY=(v:number)=>(v-axisMin)/(axisMax-axisMin)*plot.h;
 
   ctx.strokeStyle = GRID;
   ctx.lineWidth = 1;
-  ctx.font = `500 13px ${FONT}`;
+  ctx.font = `500 18px ${FONT}`;
   ctx.fillStyle = "#88949d";
   ctx.textAlign = "right";
-  for (let value = 0; value <= axisMax; value += step) {
-    const y = plot.y + plot.h - (value / axisMax) * plot.h;
+  for (let value = axisMin; value <= axisMax+1e-7; value += step) {
+    const y = plot.y + plot.h - scaleY(value);
     ctx.beginPath();
     ctx.moveTo(plot.x, y);
     ctx.lineTo(plot.x + plot.w, y);
     ctx.stroke();
-    if (value > 0) ctx.fillText(String(value), plot.x - 12, y + 5);
+    ctx.fillText(String(Number(value.toFixed(2))), plot.x - 12, y + 5);
   }
   ctx.strokeStyle = "#bfc9cf";
   ctx.beginPath();
@@ -1391,9 +1230,9 @@ function renderTrend(
     );
     const selectedX = plot.x + focusIndex * pointGap;
 
-    ctx.fillStyle = "#1677aa0c";
+    ctx.fillStyle = "#087f730c";
     ctx.fillRect(selectedX - 27, plot.y, 54, plot.h);
-    ctx.strokeStyle = "#1677aa55";
+    ctx.strokeStyle = "#087f7355";
     ctx.setLineDash([5, 5]);
     ctx.beginPath();
     ctx.moveTo(selectedX, plot.y);
@@ -1403,23 +1242,28 @@ function renderTrend(
 
     report.segments.forEach((segment, segmentIndex) => {
       ctx.strokeStyle = segment.color;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 5;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.beginPath();
       report.trend.forEach((point, pointIndex) => {
         const x = plot.x + pointIndex * pointGap;
         const y =
-          plot.y + plot.h - (point.values[segmentIndex] / axisMax) * plot.h;
+          plot.y + plot.h - scaleY(point.values[segmentIndex]);
         if (pointIndex === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
       ctx.stroke();
+      if(segmentIndex===0 && report.trend.length>1){
+        ctx.lineTo(plot.x+plot.w,plot.y+plot.h);ctx.lineTo(plot.x,plot.y+plot.h);ctx.closePath();
+        const grad=ctx.createLinearGradient(0,plot.y,0,plot.y+plot.h);
+        grad.addColorStop(0,segment.color+"24");grad.addColorStop(1,segment.color+"01");ctx.fillStyle=grad;ctx.fill();
+      }
 
       report.trend.forEach((point, pointIndex) => {
         const x = plot.x + pointIndex * pointGap;
         const y =
-          plot.y + plot.h - (point.values[segmentIndex] / axisMax) * plot.h;
+          plot.y + plot.h - scaleY(point.values[segmentIndex]);
         ctx.fillStyle =
           pointIndex === focusIndex ? "#ffffff" : segment.color;
         ctx.strokeStyle = segment.color;
@@ -1443,15 +1287,16 @@ function renderTrend(
       const x = plot.x + pointIndex * pointGap;
       ctx.fillStyle = pointIndex === focusIndex ? report.accent : "#59656d";
       ctx.font = `${pointIndex === focusIndex ? 800 : 650} ${
-        report.trend.length > 12 ? 10 : 12
+        report.trend.length > 12 ? 14 : 17
       }px ${FONT}`;
       ctx.textAlign = "center";
       ctx.fillText(point.label, x, plot.y + plot.h + 26);
     });
 
     const selectedPoint = report.trend[focusIndex];
-    const card = { x: 1138, y: 278, w: 370, h: 150 };
-    ctx.fillStyle = "#f7f6f2eb";
+    if(hoveredIndex!==undefined){
+    const card = { x: selectedX>840?128:1090, y: 278, w: 410, h: 166 };
+    ctx.fillStyle = "#ffffffeb";
     ctx.strokeStyle = "#d6ddda";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1474,11 +1319,12 @@ function renderTrend(
       const itemX = card.x + 18 + column * 176;
       const itemY = card.y + 62 + row * 48;
       ctx.fillStyle = segment.color;
-      ctx.font = `700 12px ${FONT}`;
+      ctx.font = `700 16px ${FONT}`;
       ctx.fillText(segment.name, itemX, itemY);
-      ctx.font = `800 17px ${FONT}`;
+      ctx.font = `800 20px ${FONT}`;
       ctx.fillText(money(selectedPoint.values[index], 1), itemX, itemY + 22);
     });
+    }
   }
   ctx.restore();
 
@@ -1848,11 +1694,11 @@ function renderFlow(
     width: 40,
     height: revenueHeight,
     color: "#626a70",
-    label: "营收",
+    label: report.companyId==="brk"?"合同营收":"营收",
     value: report.flow.revenue,
     details: [
       ...revenueComparisonDetails,
-      report.mode === "annual" ? "年度 GAAP 主表" : "季度 GAAP 主表",
+      report.companyId==="tsm"?"IFRS 主表":report.mode==="annual"?"年度 GAAP 主表":"季度 GAAP 主表",
     ].filter((detail): detail is string => Boolean(detail)),
   };
   const flowSegments = report.flowSegments ?? report.segments;
@@ -2199,7 +2045,7 @@ function renderFlow(
     width: 40,
     height: otherHeight,
     color: otherPositive ? GREEN : RED,
-    label: otherPositive ? "营业外收益" : "营业外损失",
+    label: report.companyId==="brk"?"归属调整":"其他及归属调整",
     value: report.flow.otherIncome,
     details: [
       `${percent((Math.abs(report.flow.otherIncome) / report.flow.revenue) * 100)} 占营收`,
@@ -2397,15 +2243,20 @@ type CanvasDragState = {
 };
 
 export default function Home() {
+  const {feed,state,sync}=useFeed();
+  const ANNUAL_FINANCIALS=feed.annual as AnnualFinancials;
+  const QUARTERLY_FINANCIALS=feed.quarterly as QuarterlyFinancials;
+  const [query,setQuery]=useState("");
+  const [showData,setShowData]=useState(false);
   const [companyId, setCompanyId] =
     useState<CompanyReport["companyId"]>("msft");
   const [reportMode, setReportMode] =
-    useState<CompanyReport["mode"]>("annual");
+    useState<CompanyReport["mode"]>("quarterly");
   const [annualYear, setAnnualYear] = useState(
     ANNUAL_FINANCIALS.companies.msft.records.at(-1)!.fiscalYear,
   );
   const [quarterRange, setQuarterRange] = useState(() =>
-    initialQuarterRange("msft"),
+    initialQuarterRange("msft",QUARTERLY_FINANCIALS),
   );
   const [activeView, setActiveView] = useState<"trend" | "flow">("trend");
   const [exportStatus, setExportStatus] = useState("");
@@ -2420,7 +2271,7 @@ export default function Home() {
         window.localStorage.getItem(LEGACY_LAYOUT_STORAGE_KEY);
       return saved ? (JSON.parse(saved) as LayoutStore) : {};
     } catch {
-      window.localStorage.removeItem(LAYOUT_STORAGE_KEY);
+
       return {};
     }
   });
@@ -2439,20 +2290,37 @@ export default function Home() {
   const report = useMemo(
     () =>
       reportMode === "annual"
-        ? buildAnnualReport(companyId, annualYear)
+        ? buildAnnualReport(companyId, annualYear,ANNUAL_FINANCIALS)
         : buildQuarterlyReport(
             companyId,
             quarterRange.startId,
-            quarterRange.endId,
+            quarterRange.endId,QUARTERLY_FINANCIALS,
           ),
     [
-      annualYear,
+      ANNUAL_FINANCIALS,QUARTERLY_FINANCIALS,annualYear,
       companyId,
       quarterRange.endId,
       quarterRange.startId,
       reportMode,
     ],
   );
+  const old=useRef({annualCompany,quarterlyCompany,companyId});
+  useEffect(()=>{
+    const prev=old.current;
+    old.current={annualCompany,quarterlyCompany,companyId};
+    if(prev.companyId!==companyId)return;
+    if(prev.annualCompany!==annualCompany){
+      setAnnualYear(y=>y===prev.annualCompany.records.at(-1)?.fiscalYear||!annualCompany.records.some(r=>r.fiscalYear===y)?annualCompany.records.at(-1)!.fiscalYear:y);
+    }
+    if(prev.quarterlyCompany!==quarterlyCompany){
+      setQuarterRange(range=>{
+        const before=prev.quarterlyCompany.records;
+        const matches=quarterlyCompany.records.some(r=>r.id===range.endId);
+        if(!matches||range.endId===before.at(-1)!.id)return initialQuarterRange(companyId,QUARTERLY_FINANCIALS,Math.max(1,before.length-Math.max(0,before.findIndex(r=>r.id===range.startId))));
+        return quarterlyCompany.records.some(r=>r.id===range.startId)?range:{...range,startId:quarterlyCompany.records[0].id};
+      });
+    }
+  },[companyId,quarterlyCompany,annualCompany,QUARTERLY_FINANCIALS]);
   const activeChartKey = `${report.id}:${activeView}`;
   const activeLayout = layoutStore[activeChartKey] ?? {};
   const activeRegions = Array.from(
@@ -2468,10 +2336,10 @@ export default function Home() {
     : EMPTY_OFFSET;
 
   useEffect(() => {
-    window.localStorage.setItem(
+    try{window.localStorage.setItem(
       LAYOUT_STORAGE_KEY,
       JSON.stringify(layoutStore),
-    );
+    );}catch{}
   }, [layoutStore]);
 
   useEffect(() => {
@@ -2743,380 +2611,121 @@ export default function Home() {
     setSelectedLabel("");
   }
 
+  function resetSelection(){
+    setSelectedKey("");setSelectedLabel("");setHoveredTrendIndex(undefined);setExportStatus("");
+  }
+  function choose(id:CompanyId){
+    setCompanyId(id);setAnnualYear(ANNUAL_FINANCIALS.companies[id].records.at(-1)!.fiscalYear);
+    setQuarterRange(initialQuarterRange(id,QUARTERLY_FINANCIALS));resetSelection();
+  }
+  const quarterly=reportMode==="quarterly";
+  const rows=quarterly?quarterlyCompany.records:annualCompany.records;
+  const selectedIndex=quarterly?quarterlyCompany.records.findIndex(r=>r.id===quarterRange.endId):annualCompany.records.findIndex(r=>r.fiscalYear===annualYear);
+  const index=selectedIndex<0?rows.length-1:selectedIndex;
+  const selected=rows[index], previous=rows[index-(quarterly?4:1)];
+  const inView=quarterly?rows.slice(Math.max(0,index+1-report.trend.length),index+1):rows;
+  const figures=trendValues(companyId,selected), prior=previous?trendValues(companyId,previous):[];
+  const moneyFormat=(n:number)=>n.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const matches=COMPANY_PROFILES.filter(p=>(p.name+" "+p.ticker+" "+p.companyId+(p.companyId==="goog"?" 谷歌":"")).toLowerCase().includes(query.trim().toLowerCase()));
+  const entry=feed.manifest.companies[companyId];
+  const check=entry.lastSuccess;
+  const stamp=check?new Date(check).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"}):feed.manifest.snapshot;
+  const expired=check&&Date.now()-Date.parse(check)>36*3600000;
+  const unavailable=state==="offline"||entry.state==="retained"||!!expired;
+  const message=state==="sync"?"正在同步…":state==="offline"?"暂时离线 · 已保留数据":entry.state==="retained"?"数据源异常 · 保留上次结果":expired?"同步延迟 · "+stamp:check?(entry.state==="crosscheck"?"季报交叉核对 ":"数据检查 ")+stamp:"数据版本 "+stamp;
+  const accounting=companyId==="tsm"?"IFRS":"US GAAP";
+  const isSourceDate=selected.sourceDate&&!selected.filedDate;
+  const filingDate=selected.filedDate===selected.endDate&&companyId==="tsm"?"":selected.filedDate||selected.sourceDate;
+  const dateLabel=isSourceDate?"出表":"申报";
+  const label=(r:AnnualRecord)=>"quarter" in r?quarterLabel(r as QuarterlyRecord):"FY"+r.fiscalYear;
+  const selectEnd=(value:string)=>{
+    if(quarterly){
+      const end=quarterlyCompany.records.findIndex(r=>r.id===value);
+      const start=quarterlyCompany.records.findIndex(r=>r.id===quarterRange.startId);
+      setQuarterRange({startId:quarterlyCompany.records[Math.max(0,Math.min(start,end))].id,endId:value});
+    }else setAnnualYear(Number(value));
+    resetSelection();
+  };
+  async function saveChart(){
+    setExportStatus("正在生成高清图片…");
+    try{const filename=await downloadCanvas(report,activeView,activeLayout);setExportStatus("已生成 "+filename);}
+    catch{setExportStatus("导出失败，请检查浏览器下载权限后重试。");}
+  }
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#studio" aria-label="EarningsCanvas 首页">
-          <span className="brand-mark">E</span>
-          <span>
-            <strong>EarningsCanvas</strong>
-            <small>财报视觉工作台</small>
-          </span>
-        </a>
-        <div className="topbar-meta">
-          <span className="status-dot" aria-hidden="true" />
-          SEC 10-K + 官方财报 · 非实时
+    <main className="shell">
+      <aside className="rail">
+        <div className="brand">
+          <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><path fill="#74e6bf" d="M3 6l27-4v7L3 13zM3 17l21-3v7L3 24zM3 28l27-4v7L3 35z"/></svg>
+          <div>EarningsCanvas<small>财报视觉工作台</small></div>
         </div>
-      </header>
-
-      <section className="hero" id="studio">
-        <div>
-          <p className="eyebrow">EARNINGS VISUAL STUDIO</p>
-          <h1>
-            选一家公司，
-            <br />
-            把财报变成一张好图。
-          </h1>
+        <label className="search"><Icon name="search"/><input aria-label="搜索公司或股票代码" type="search" placeholder="搜索公司或代码" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&matches[0])choose(matches[0].companyId);if(e.key==="Escape")setQuery("");}}/></label>
+        <div className="rail-heading"><span>公司列表</span><span>{matches.length}</span></div>
+        <nav aria-label="公司列表">
+          {matches.map(p=><button className="company" key={p.companyId} aria-current={companyId===p.companyId?"true":undefined} onClick={()=>choose(p.companyId)}>
+            <Mark id={p.companyId} code={p.ticker} logo={p.logo}/><strong>{p.name}</strong><small>{p.ticker}</small>
+          </button>)}
+          {!matches.length&&<p className="empty">未找到公司。<button onClick={()=>setQuery("")}>清空搜索</button></p>}
+        </nav>
+        <div className="rail-foot">SEC EDGAR · TWSE<br/>公开财报数据　仅供研究</div>
+      </aside>
+      <section className="desk">
+        <div className="utility">
+          <label className="mobile-company select-wrap"><select aria-label="公司" value={companyId} data-testid="company-select" onChange={e=>choose(e.target.value as CompanyId)}>
+            {COMPANY_PROFILES.map(p=><option value={p.companyId} key={p.companyId}>{p.name} · {p.ticker}</option>)}
+          </select></label>
+          <div className="crumb"><span>财报工作台</span><span>/</span><b>{report.ticker}</b></div>
+          <div className="syncbox"><span role="status" className={unavailable?"warning":""}>{message}</span><button title="从数据仓库读取最新版本" disabled={state==="sync"} onClick={()=>void sync()} aria-label="同步财报" className="sync"><Icon name="sync"/><span>同步</span></button></div>
         </div>
-        <p className="hero-copy">
-          选择公司、财报类型与报告区间，自动生成最长 15 年年度趋势、最多 20
-          季季度趋势和利润流向图。每张图都保留财期、单位、会计准则
-          口径、截止日与来源，适合研究笔记和内容发布。
-        </p>
-      </section>
-
-      <section className="workspace">
-        <aside className="control-panel" aria-label="图表生成设置">
-          <div className="panel-heading">
-            <span>01</span>
-            <div>
-              <p>选择财报</p>
-              <h2>公司与报告期</h2>
+        <div className="content">
+          <header className="company-title">
+            <Mark id={companyId} code={report.ticker} logo={report.logo}/>
+            <div><h1>{report.name}<small>{report.ticker}</small></h1>
+            <p><b>{report.period}</b><span>截至 {selected.endDate}</span>{filingDate&&<span>{dateLabel} {filingDate}</span>}</p></div>
+            <div className="hero-actions">
+              <a target="_blank" rel="noreferrer" href={report.source.primaryUrl} className="btn"><Icon name="file"/>财报原文</a>
+              <button className="btn primary" onClick={saveChart} data-testid="export-button"><Icon name="photo"/>{showData?(activeView==="flow"?"导出流向图":"导出趋势图"):"导出高清 PNG"}</button>
             </div>
-          </div>
-
-          <label className="field-label" htmlFor="company-select">
-            公司
-          </label>
-          <div className="select-wrap">
-            <select
-              id="company-select"
-              data-testid="company-select"
-              value={companyId}
-              onChange={(event) => {
-                const nextCompany =
-                  event.target.value as CompanyReport["companyId"];
-                setCompanyId(nextCompany);
-                setAnnualYear(
-                  ANNUAL_FINANCIALS.companies[
-                    nextCompany
-                  ].records.at(-1)!.fiscalYear,
-                );
-                setQuarterRange(initialQuarterRange(nextCompany));
-                setSelectedKey("");
-                setSelectedLabel("");
-              }}
-            >
-              {COMPANY_PROFILES.filter((item) =>
-                COMPANY_IDS.includes(item.companyId),
-              ).map((item) => (
-                <option value={item.companyId} key={item.companyId}>
-                  {item.name} · {item.ticker}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <label className="field-label compact" htmlFor="report-mode-select">
-            财报类型
-          </label>
-          <div className="select-wrap">
-            <select
-              id="report-mode-select"
-              data-testid="report-mode-select"
-              value={reportMode}
-              onChange={(event) => {
-                setReportMode(
-                  event.target.value as CompanyReport["mode"],
-                );
-                setSelectedKey("");
-                setSelectedLabel("");
-              }}
-            >
-              <option value="annual">年度财报 · 最长 15 年</option>
-              <option value="quarterly">季度财报 · 最多 20 季</option>
-            </select>
-          </div>
-
-          {reportMode === "annual" && (
-            <>
-              <label
-                className="field-label compact"
-                htmlFor="annual-report-select"
-              >
-                年度财报
-              </label>
-              <div className="select-wrap">
-                <select
-                  id="annual-report-select"
-                  data-testid="annual-report-select"
-                  value={annualYear}
-                  onChange={(event) => {
-                    setAnnualYear(Number(event.target.value));
-                    setSelectedKey("");
-                    setSelectedLabel("");
-                  }}
-                >
-                  {[...annualCompany.records].reverse().map((record) => (
-                    <option value={record.fiscalYear} key={record.fiscalYear}>
-                      FY{record.fiscalYear} · 截至{" "}
-                      {chineseDate(record.endDate)}
-                    </option>
-                  ))}
-                </select>
+          </header>
+          <div className="report-filters">
+            <div className="seg" aria-label="财报类型">{(["quarterly","annual"] as const).map(m=><button key={m} aria-pressed={reportMode===m} onClick={()=>{setReportMode(m);resetSelection()}} data-testid={"mode-"+m}>{m==="quarterly"?"季度":"年度"}</button>)}</div>
+            {quarterly?<div data-testid="quarter-range-panel" className="ranges">
+              <div className="presets">{[4,8,12,20].map(count=><button key={count} aria-pressed={report.selectedQuarterCount===count} onClick={()=>{setQuarterSpan(count);resetSelection();}}>近 {count} 季</button>)}</div>
+              <div className="range-selects">
+                <div className="select-wrap"><select aria-label="开始季度" data-testid="quarter-start-select" value={quarterRange.startId} onChange={e=>{const start=e.target.value;const i=quarterlyCompany.records.findIndex(r=>r.id===start);setQuarterRange({startId:start,endId:i>index?start:quarterRange.endId});resetSelection()}}>
+                  {quarterlyCompany.records.map(r=><option value={r.id} key={r.id}>{label(r)}</option>)}
+                </select></div>
+                <span>至</span>
+                <div className="select-wrap"><select aria-label="结束季度" data-testid="quarter-end-select" value={quarterRange.endId} onChange={e=>selectEnd(e.target.value)}>
+                  {[...quarterlyCompany.records].reverse().map(r=><option value={r.id} key={r.id}>{label(r)}</option>)}
+                </select></div>
               </div>
-            </>
-          )}
-
-          {reportMode === "quarterly" && (
-            <div
-              className="quarter-range-panel"
-              data-testid="quarter-range-panel"
-            >
-              <div className="quarter-range-heading">
-                <span>季度范围</span>
-                <strong>{report.selectedQuarterCount} 季</strong>
+            </div>:<div className="select-wrap"><select aria-label="年度财报" data-testid="annual-report-select" value={annualYear} onChange={e=>selectEnd(e.target.value)}>{[...annualCompany.records].reverse().map(r=><option value={r.fiscalYear} key={r.fiscalYear}>FY{r.fiscalYear} · {r.endDate}</option>)}</select></div>}
+            <span className="unit">{accounting} · {report.unit}</span>
+          </div>
+          <div className="metrics">
+            {report.segments.map((s,i)=>{
+              const diff=figures[i]-prior[i];
+              const change=!previous?"暂无同期":prior[i]<0?(figures[i]>=0?"扭亏为盈":diff>0?"亏损收窄":diff<0?"亏损扩大":"持平"):prior[i]===0?"基期为零":signedPercentChange(figures[i],prior[i]);
+              return <section className="metric" key={s.name}>
+                <div><i style={{background:s.color}}/>{s.name}</div>
+                <strong>{moneyFormat(figures[i])}</strong>
+                <footer>同比 <b className={!change||!prior[i]||!diff?"":diff>0?"up":"down"}>{change}</b></footer>
+                {index>0&&<Spark data={rows.slice(Math.max(0,index-7),index+1).map(r=>trendValues(companyId,r)[i])} color={s.color}/>}
+              </section>
+            })}
+          </div>
+          <section className="visual">
+            <div className="toolbar">
+              <div className="tabs">
+                {(["trend","flow","detail"] as const).map(v=><button key={v} aria-pressed={showData?v==="detail":activeView===v} onClick={()=>{setShowData(v==="detail");if(v!=="detail")setActiveView(v);resetSelection();}}>
+                  <Icon name={v==="trend"?"line":v==="flow"?"flow":"table"}/>{v==="trend"?"财务趋势":v==="flow"?"利润流向":"数据明细"}
+                </button>)}
               </div>
-              <div className="quarter-range-grid">
-                <label htmlFor="quarter-start-select">
-                  <span>从</span>
-                  <div className="select-wrap compact-select">
-                    <select
-                      id="quarter-start-select"
-                      data-testid="quarter-start-select"
-                      value={quarterRange.startId}
-                      onChange={(event) => {
-                        const nextStartId = event.target.value;
-                        const nextStartIndex =
-                          quarterlyCompany.records.findIndex(
-                            (record) => record.id === nextStartId,
-                          );
-                        const currentEndIndex =
-                          quarterlyCompany.records.findIndex(
-                            (record) =>
-                              record.id === quarterRange.endId,
-                          );
-                        setQuarterRange({
-                          startId: nextStartId,
-                          endId:
-                            nextStartIndex > currentEndIndex
-                              ? nextStartId
-                              : quarterRange.endId,
-                        });
-                        setSelectedKey("");
-                        setSelectedLabel("");
-                      }}
-                    >
-                      {quarterlyCompany.records.map((record) => (
-                        <option value={record.id} key={record.id}>
-                          {quarterLabel(record)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
-                <label htmlFor="quarter-end-select">
-                  <span>至</span>
-                  <div className="select-wrap compact-select">
-                    <select
-                      id="quarter-end-select"
-                      data-testid="quarter-end-select"
-                      value={quarterRange.endId}
-                      onChange={(event) => {
-                        const nextEndId = event.target.value;
-                        const nextEndIndex =
-                          quarterlyCompany.records.findIndex(
-                            (record) => record.id === nextEndId,
-                          );
-                        const currentStartIndex =
-                          quarterlyCompany.records.findIndex(
-                            (record) =>
-                              record.id === quarterRange.startId,
-                          );
-                        setQuarterRange({
-                          startId:
-                            nextEndIndex < currentStartIndex
-                              ? nextEndId
-                              : quarterRange.startId,
-                          endId: nextEndId,
-                        });
-                        setSelectedKey("");
-                        setSelectedLabel("");
-                      }}
-                    >
-                      {quarterlyCompany.records.map((record) => (
-                        <option value={record.id} key={record.id}>
-                          {quarterLabel(record)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
-              </div>
-              <div className="quarter-presets" aria-label="季度快捷范围">
-                {[8, 12, 20].map((count) => (
-                  <button
-                    type="button"
-                    key={count}
-                    onClick={() => setQuarterSpan(count)}
-                  >
-                    近 {count} 季
-                  </button>
-                ))}
-              </div>
-              <p>
-                连续拉选最多 20 个季度；趋势展示全区间，利润流向展示末季。
-              </p>
+              {!showData&&<div className="tools">{editMode&&<button onClick={resetActiveLayout}>恢复排版</button>}<button data-testid="edit-layout-button" aria-pressed={editMode} onClick={()=>{setEditMode(!editMode);resetSelection()}}><Icon name="edit"/>{editMode?"完成编辑":"编辑布局"}</button></div>}
             </div>
-          )}
-
-          <div className="report-chip">
-            <span className="company-logo">
-              {report.logo ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={report.logo} alt={`${report.name} LOGO`} />
-              ) : (
-                <strong aria-label={`${report.name} 标识`}>
-                  {report.ticker.slice(0, 2)}
-                </strong>
-              )}
-            </span>
-            <div>
-              <strong>
-                {report.mode === "quarterly" && report.rangeLabel
-                  ? report.rangeLabel
-                  : report.period}
-              </strong>
-              <small>
-                {report.mode === "quarterly"
-                  ? `${report.selectedQuarterCount} 个季度 · 末季截至 ${report.endDate}`
-                  : `截至 ${report.endDate}`}
-              </small>
-            </div>
-          </div>
-
-          <dl className="data-facts">
-            <div>
-              <dt>数据口径</dt>
-              <dd>
-                {report.mode === "annual"
-                  ? companyId === "tsm" ? "年度 IFRS" : "年度 10-K"
-                  : companyId === "tsm" ? "季度 IFRS" : "季度 10-Q / 10-K 推导"}{" "}
-                · {companyId === "tsm" ? "IFRS" : "GAAP"} · {report.unit}
-              </dd>
-            </div>
-            <div>
-              <dt>样本状态</dt>
-              <dd>
-                <span className="verified-mark">
-                  {report.mode === "annual"
-                    ? companyId === "tsm" ? "公开主表勾稽" : "SEC 主表勾稽"
-                    : `${report.selectedQuarterCount} 季 · ${companyId === "tsm" ? "公开主表勾稽" : "SEC 主表勾稽"}`}
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt>数据快照</dt>
-              <dd>{report.cutoff}</dd>
-            </div>
-          </dl>
-
-          <div className="source-card">
-            <p>数据来源</p>
-            <a href={report.source.primaryUrl} target="_blank" rel="noreferrer">
-              {report.source.primary}
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a href={report.source.secondaryUrl} target="_blank" rel="noreferrer">
-              {report.source.secondary}
-              <span aria-hidden="true">↗</span>
-            </a>
-            <small>{report.note}</small>
-          </div>
-
-          <div className="next-step">
-            <span>口径说明</span>
-            <p>
-              年度模式最多覆盖 15 个完整财年；季度模式最多覆盖 20
-              个完整季度。实际长度取决于可核验的连续披露历史，推导值会在来源中明确标识。
-            </p>
-          </div>
-        </aside>
-
-        <div className="studio-panel">
-          <div className="studio-toolbar">
-            <div className="view-tabs" role="tablist" aria-label="图表类型">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "trend"}
-                className={activeView === "trend" ? "active" : ""}
-                onClick={() => {
-                  setActiveView("trend");
-                  setSelectedKey("");
-                  setSelectedLabel("");
-                }}
-              >
-                {report.trendTitle}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "flow"}
-                className={activeView === "flow" ? "active" : ""}
-                onClick={() => {
-                  setActiveView("flow");
-                  setSelectedKey("");
-                  setSelectedLabel("");
-                }}
-              >
-                利润流向
-              </button>
-            </div>
-            <div className="layout-actions">
-              {editMode && (
-                <button
-                  type="button"
-                  className="reset-layout-button"
-                  onClick={resetActiveLayout}
-                >
-                  恢复自动排版
-                </button>
-              )}
-              <button
-                type="button"
-                className={`edit-layout-button ${editMode ? "active" : ""}`}
-                aria-pressed={editMode}
-                data-testid="edit-layout-button"
-                onClick={() => {
-                  setEditMode((current) => !current);
-                  setSelectedKey("");
-                  setSelectedLabel("");
-                }}
-              >
-                {editMode ? "完成编辑" : "编辑布局"}
-              </button>
-              <button
-                type="button"
-                className="export-button"
-                data-testid="export-button"
-                onClick={async () => {
-                  setExportStatus("正在生成高清图片…");
-                  const filename = await downloadCanvas(
-                    report,
-                    activeView,
-                    activeLayout,
-                  );
-                  setExportStatus(`已生成 ${filename}`);
-                }}
-              >
-                导出高清 PNG
-                <span aria-hidden="true">↓</span>
-              </button>
-            </div>
-          </div>
-
-          <div className={`editor-workarea ${editMode ? "with-inspector" : ""}`}>
+            {showData&&<div className="sheet"><table><thead><tr><th>报告期</th><th>财期截止日</th>{report.segments.map(s=><th key={s.name}>{s.name}</th>)}</tr></thead>
+            <tbody>{[...inView].reverse().map(r=><tr key={r.endDate} className={r.endDate===selected.endDate?"current":""}><th>{label(r)}</th><td>{r.endDate}</td>{trendValues(companyId,r).map((v,i)=><td key={i}>{moneyFormat(v)}</td>)}</tr>)}</tbody></table></div>}
+          <div hidden={showData} className={`editor-workarea ${editMode ? "with-inspector" : ""}`}>
           <div className={`canvas-stage ${editMode ? "editing" : ""}`}>
             <div className="canvas-meta">
               <span>16:9</span>
@@ -3368,47 +2977,16 @@ export default function Home() {
           )}
           </div>
 
-          <div className="studio-footer">
-            <p>
-              <span className="live-mark" />
-              {exportStatus ||
-                (editMode
-                  ? "拖动图中元素；方向键微调，Shift + 方向键快速移动"
-                  : "选择公司后自动排版并重绘")}
-            </p>
-            <p>自定义位置按公司保存，高清导出与预览保持一致</p>
-          </div>
+          <div className="statusbar"><span aria-live="polite">{exportStatus||(showData?"按财期从近到远排列":editMode?"拖动元素调整位置，方向键微调":activeView==="trend"?"悬停或轻触折线，查看各期数值":"以所选报告期的末期数据绘制")}</span><span>{showData?report.unit:"PNG  ·  1920 × 1080"}</span></div>
+          </section>
+          <details className="sources">
+            <summary>数据来源与统计口径 <span>{report.source.primary}</span></summary>
+            <p>{report.note}</p>
+            <p>每天北京时间 08:23 和 20:23 计划检查更新。页面同步读取已保存的版本。交叉核对仅比对最新季报的财期和关键金额，原始申报以公司公告为准。{companyId==="brk"?"合同营收不包含全部保险和投资项目。":""}</p>
+            <div><a href={report.source.primaryUrl} target="_blank" rel="noreferrer">{report.source.primary}</a><a href={report.source.secondaryUrl} target="_blank" rel="noreferrer">{report.source.secondary}</a><a href="https://github.com/wanshiwuwu-design/EarningsCanvas/actions/workflows/financials.yml" target="_blank" rel="noreferrer">更新记录</a></div>
+          </details>
         </div>
       </section>
-
-      <section className="principles">
-        <div className="section-kicker">
-          <span>02</span>
-          <p>设计原则</p>
-        </div>
-        <div className="principle-grid">
-          <article>
-            <strong>01</strong>
-            <h3>一眼看懂结构</h3>
-            <p>用稳定的色彩与统一比例呈现业务构成、成本去向和利润留存。</p>
-          </article>
-          <article>
-            <strong>02</strong>
-            <h3>每个数字可追溯</h3>
-            <p>图中保留财期、单位、GAAP 口径、数据截止日与两类来源。</p>
-          </article>
-          <article>
-            <strong>03</strong>
-            <h3>预览即是导出</h3>
-            <p>图表由同一绘制引擎生成，高清 PNG 与页面预览保持一致。</p>
-          </article>
-        </div>
-      </section>
-
-      <footer className="page-footer">
-        <p>EarningsCanvas / 财报视觉工作台</p>
-        <p>首版样本仅用于产品演示，不构成投资建议。</p>
-      </footer>
     </main>
   );
 }

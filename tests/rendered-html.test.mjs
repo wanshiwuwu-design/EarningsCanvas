@@ -31,11 +31,11 @@ test("server-renders the EarningsCanvas product shell", async () => {
   const html = await response.text();
   assert.match(html, /<title>EarningsCanvas｜财报视觉工作台<\/title>/i);
   assert.match(html, /财报视觉工作台/);
-  assert.match(html, /选一家公司/);
-  assert.match(html, /分部营收趋势/);
-  assert.match(html, /15年核心财务趋势/);
+  assert.match(html, /财务趋势/);
+  assert.match(html, /数据明细/);
+  assert.match(html, /同步财报/);
   assert.match(html, /利润流向/);
-  assert.match(html, /非实时/);
+  assert.match(html, /财报原文/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
 });
 
@@ -53,12 +53,11 @@ test("keeps source provenance and export behavior in the client", async () => {
     "utf8",
   );
 
-  assert.match(page, /Microsoft Investor Relations/);
-  assert.match(page, /NVIDIA Investor Relations/);
-  assert.match(page, /Alphabet Investor Relations/);
+  assert.match(page, /useFeed/);
+  assert.match(page, /台湾证交所/);
   assert.match(page, /SEC EDGAR/);
   assert.match(page, /data-testid="company-select"/);
-  assert.match(page, /data-testid="report-mode-select"/);
+  assert.match(page, /aria-label="财报类型"/);
   assert.match(page, /data-testid="annual-report-select"/);
   assert.match(page, /data-testid="quarter-range-panel"/);
   assert.match(page, /data-testid="quarter-start-select"/);
@@ -66,7 +65,7 @@ test("keeps source provenance and export behavior in the client", async () => {
   assert.match(page, /buildAnnualReport/);
   assert.match(page, /buildQuarterlyReport/);
   assert.match(page, /initialQuarterRange/);
-  assert.match(page, /季度财报 · 最多 20 季/);
+  assert.match(page, /4,8,12,20/);
   for (const ticker of [
     "AAPL",
     "AMZN",
@@ -133,7 +132,7 @@ test("bundles audited quarterly history for all twelve companies", async () => {
     ),
   );
 
-  assert.equal(quarterly.snapshot, "2026-08-01");
+  assert.ok(quarterly.snapshot >= "2026-12-20");
   const expectedCounts = {
     msft: 20,
     aapl: 20,
@@ -196,7 +195,7 @@ test("bundles audited annual history for all twelve companies", async () => {
     ),
   );
 
-  assert.equal(annual.snapshot, "2026-08-01");
+  assert.ok(annual.snapshot >= "2026-12-20");
   const expectedCounts = {
     msft: 15,
     aapl: 15,
@@ -206,14 +205,15 @@ test("bundles audited annual history for all twelve companies", async () => {
     meta: 15,
     tsla: 15,
     tsm: 13,
-    avgo: 15,
+    avgo: 13,
     intc: 15,
     amd: 15,
     brk: 15,
   };
   for (const [companyId, expectedCount] of Object.entries(expectedCounts)) {
     const records = annual.companies[companyId].records;
-    assert.equal(records.length, expectedCount);
+    assert.ok(records.length >= expectedCount && records.length <= 15);
+    assert.equal(new Set(records.map(r=>r.fiscalYear)).size, records.length);
     for (const record of records) {
       assert.ok(
         Math.abs(

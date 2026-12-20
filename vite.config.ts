@@ -1,6 +1,9 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
-import hostingConfig from "./.openai/hosting.json";
+import {existsSync,readFileSync} from "node:fs";
+const hostingConfig=existsSync(".openai/hosting.json")
+  ? JSON.parse(readFileSync(".openai/hosting.json","utf8"))
+  : {d1:null,r2:null};
 import { sites } from "./build/sites-vite-plugin";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
