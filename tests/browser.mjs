@@ -13,6 +13,8 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(7000);
+ const mock=JSON.parse(readFileSync('feed/manifest.json','utf8'));
+ mock.companies.msft.preview={fiscalYear:2099,quarter:3,revenue:2,netIncome:1};
  const host='https://fixture.test';
  await page.route('**/*',async route=>{
   const u=new URL(route.request().url());
@@ -21,11 +23,13 @@ try{
   if(key==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+readFileSync('app/globals.css','utf8')+'</style></head><body><div id="root"></div><script src="/ui.js"></script></body></html>'});
   if(key==='/ui.js')return route.fulfill({contentType:'application/javascript',body:out.outputFiles[0].text});
   if(key.startsWith('/logos/'))return route.fulfill({path:'public'+key});
-  if(key==='/earnings/manifest.json')return route.fulfill({path:'feed/manifest.json',contentType:'application/json'});
+  if(key==='/earnings/manifest.json')return route.fulfill({body:JSON.stringify(mock),contentType:'application/json'});
   return route.abort();
  });
  await page.goto(host);
  await page.waitForSelector('.company');
+ await page.waitForSelector('.advance');
+ assert.match(await page.locator('.advance').innerText(),/业绩快报/);
  assert.equal(await page.locator('.company').count(),12);
  assert.equal(await page.locator('.metric').count(),4);
  await page.getByRole('button',{name:/英伟达/}).click();

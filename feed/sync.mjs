@@ -91,17 +91,17 @@ for(const id of ids){
       statuses[id]={state:'official',lastSuccess:checkedAt};
       continue;
     }
-    if(id!=='tsm'&&bulkError){
+    if(id!=='tsm'){
       try{
         await sleep(1600);
-        const state=await comparePublicRelease(id,q);
-        statuses[id]={state,lastSuccess:checkedAt};
-        console.log(id,q.records.at(-1).id,'quarter cross-checked; EDGAR unavailable');
+        const result=await comparePublicRelease(id,q);
+        statuses[id]={...result,lastSuccess:checkedAt};
+        console.log(id,q.records.at(-1).id,result.state,'EDGAR unavailable');
         continue;
       }catch(error){console.log('Needs verification:',id,error.message);}
     }
     failed++;
-    statuses[id]={state:'retained',lastSuccess:previous.companies?.[id]?.lastSuccess||null};
+    statuses[id]={state:'retained',lastSuccess:previous.companies?.[id]?.lastSuccess||null,preview:previous.companies?.[id]?.preview};
     console.error('::warning::'+id+' retained previous data: '+e.message);
   }
   if(!bulkDir)await sleep(1100);

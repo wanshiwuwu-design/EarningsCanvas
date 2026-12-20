@@ -6,7 +6,8 @@ import quarterly from "./quarterly-financials.json";
 
 const base="https://raw.githubusercontent.com/wanshiwuwu-design/EarningsCanvas/main/";
 const storageKey="earningscanvas-feed-2";
-type Manifest={schema:number;snapshot:string;checkedAt:string|null;hashes:{annual:string;quarterly:string};companies:Record<string,{state:string;lastSuccess:string|null}>};
+type Preview={quarter:number;fiscalYear:number;revenue:number;netIncome:number};
+type Manifest={schema:number;snapshot:string;checkedAt:string|null;hashes:{annual:string;quarterly:string};companies:Record<string,{state:string;lastSuccess:string|null;preview?:Preview}>};
 type Bundle={manifest:Manifest; annual:typeof annual; quarterly:typeof quarterly};
 const initial:Bundle={manifest:baseline,annual,quarterly};
 const ids=Object.keys(quarterly.companies) as (keyof typeof quarterly.companies)[];

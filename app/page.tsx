@@ -450,7 +450,7 @@ function buildAnnualReport(
             secondaryUrl: "https://mops.twse.com.tw/",
           }
         : {
-            primary: `SEC EDGAR · ${selected.fiscalYear} 年度 10-K 数据`,
+            primary: `SEC EDGAR · ${selected.fiscalYear} 年度 ${selected.form || "10-K"} 数据`,
             primaryUrl: selected.sourceUrl || `https://www.sec.gov/Archives/edgar/data/${filingCik}/${filingDirectory}/`,
             secondary: "StockAnalysis · Annual Financials",
             secondaryUrl: STOCK_ANALYSIS_URLS[companyId],
@@ -2628,6 +2628,9 @@ export default function Home() {
   const moneyFormat=(n:number)=>n.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
   const matches=COMPANY_PROFILES.filter(p=>(p.name+" "+p.ticker+" "+p.companyId+(p.companyId==="goog"?" 谷歌":"")).toLowerCase().includes(query.trim().toLowerCase()));
   const entry=feed.manifest.companies[companyId];
+  const latest=quarterlyCompany.records.at(-1)!;
+  const early=entry.preview;
+  const preview=early&&[1,2,3,4].includes(early.quarter)&&Number.isInteger(early.fiscalYear)&&early.fiscalYear*4+early.quarter>latest.fiscalYear*4+latest.quarter&&Number.isFinite(early.netIncome)&&Number.isFinite(early.revenue)?early:null;
   const check=entry.lastSuccess;
   const stamp=check?new Date(check).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"}):feed.manifest.snapshot;
   const expired=check&&Date.now()-Date.parse(check)>36*3600000;
@@ -2686,6 +2689,11 @@ export default function Home() {
               <button className="btn primary" onClick={saveChart} data-testid="export-button"><Icon name="photo"/>{showData?(activeView==="flow"?"导出流向图":"导出趋势图"):"导出高清 PNG"}</button>
             </div>
           </header>
+          {preview&&<section className="advance">
+            <strong>FY{preview.fiscalYear} Q{preview.quarter} 业绩快报</strong>
+            <p>{companyId==="brk"?"合并营收":"营收"} {moneyFormat(preview.revenue)}　净利润 {moneyFormat(preview.netIncome)} <span>（十亿美元）</span></p>
+            <small><a href={STOCK_ANALYSIS_URLS[companyId]+"income-statement/?p=quarterly"} target="_blank" rel="noreferrer">Stock Analysis</a>　标准化口径，待原始报表核实。下方图表保留至已核实的正式财报。</small>
+          </section>}
           <div className="report-filters">
             <div className="seg" aria-label="财报类型">{(["quarterly","annual"] as const).map(m=><button key={m} aria-pressed={reportMode===m} onClick={()=>{setReportMode(m);resetSelection()}} data-testid={"mode-"+m}>{m==="quarterly"?"季度":"年度"}</button>)}</div>
             {quarterly?<div data-testid="quarter-range-panel" className="ranges">
@@ -2982,7 +2990,7 @@ export default function Home() {
           <details className="sources">
             <summary>数据来源与统计口径 <span>{report.source.primary}</span></summary>
             <p>{report.note}</p>
-            <p>每天北京时间 08:23 和 20:23 计划检查更新。页面同步读取已保存的版本。交叉核对仅比对最新季报的财期和关键金额，原始申报以公司公告为准。{companyId==="brk"?"合同营收不包含全部保险和投资项目。":""}</p>
+            <p>每天北京时间 08:23 和 20:23 计划检查更新。页面同步读取已保存的版本。业绩快报与正式财报分开展示。交叉核对仅比对最新季报的财期和关键金额，原始申报以公司公告为准。{companyId==="brk"?"合同营收不包含全部保险和投资项目。":""}</p>
             <div><a href={report.source.primaryUrl} target="_blank" rel="noreferrer">{report.source.primary}</a><a href={report.source.secondaryUrl} target="_blank" rel="noreferrer">{report.source.secondary}</a><a href="https://github.com/wanshiwuwu-design/EarningsCanvas/actions/workflows/financials.yml" target="_blank" rel="noreferrer">更新记录</a></div>
           </details>
         </div>
