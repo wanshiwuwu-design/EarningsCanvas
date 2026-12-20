@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "checkedAt": "2026-12-20T02:53:02.747Z",
+  "checkedAt": "2026-12-20T02:55:23.920Z",
   "snapshot": "2026-12-20",
   "hashes": {
     "annual": "e1dccb064c15307ad3f1b1a157ed9818bca1fe005f4ee29aacf5b408b8c98e53",
@@ -8,52 +8,52 @@
   },
   "companies": {
     "msft": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "nvda": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "goog": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "aapl": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "amzn": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "meta": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "tsla": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "tsm": {
       "state": "ok",
-      "lastSuccess": "2026-12-20T02:53:02.747Z"
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "avgo": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "intc": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "amd": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     },
     "brk": {
-      "state": "retained",
-      "lastSuccess": null
+      "state": "crosscheck",
+      "lastSuccess": "2026-12-20T02:55:23.920Z"
     }
   }
 }
