@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "checkedAt": null,
+  "snapshot": "2026-12-20",
+  "hashes": {
+    "annual": "e1dccb064c15307ad3f1b1a157ed9818bca1fe005f4ee29aacf5b408b8c98e53",
+    "quarterly": "4b5bfbce3414c29714bd9f9207362ae158e19421c0f5d2f750b5af3c74835743"
+  },
+  "companies": {
+    "msft": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "nvda": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "goog": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "aapl": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "amzn": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "meta": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "tsla": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "tsm": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "avgo": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "intc": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "amd": {
+      "state": "baseline",
+      "lastSuccess": null
+    },
+    "brk": {
+      "state": "baseline",
+      "lastSuccess": null
+    }
+  }
+}

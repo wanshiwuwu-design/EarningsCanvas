@@ -1,0 +1,77 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {mergeFacts} from './finance.mjs';
+import {mergeTaiwan,TWSE_URL} from './taiwan.mjs';
+import {validateCompany} from './check.mjs';
+
+const [af,qf,mf]=['../app/annual-financials.json','../app/quarterly-financials.json','./manifest.json'].map(p=>new URL(p,import.meta.url));
+const read=async f=>JSON.parse(await readFile(f,'utf8'));
+const [A,Q]=await Promise.all([read(af),read(qf)]);
+const ids=Object.keys(Q.companies);
+if(ids.length!==12||Object.keys(A.companies).length!==12)throw Error('Incomplete baseline');
+const init=process.argv.includes('--baseline');
+const validate=process.argv.includes('--check');
+const previous=init?{}:await read(mf);
+const checkedAt=init?null:new Date().toISOString();
+const statuses={};
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const json=o=>JSON.stringify(o,null,2)+'\n';
+let changed=false,failed=0;
+async function load(url){
+  for(let i=0;i<3;i++){
+    if(i)await sleep(i*6000);
+    try{
+      const res=await fetch(url,{headers:{'User-Agent':process.env.SEC_USER_AGENT||'EarningsCanvas/2.0 (+https://github.com/wanshiwuwu-design/EarningsCanvas/issues)','Accept':'application/json'},signal:AbortSignal.timeout(24000)});
+      if(!res.ok)throw Error('HTTP '+res.status);
+      return await res.json();
+    }catch(e){if(i===2)throw e;}
+  }
+}
+// Flag a newer filed period even when XBRL tags change and the parser skips it.
+function lagging(facts,a,q){
+  const dates={};
+  for(const tag of Object.values(facts.facts['us-gaap'])){
+    for(const series of Object.values(tag.units||{})) for(const fact of series){
+      if(!['10-K','10-Q'].includes(fact.form)||!fact.start||!fact.end)continue;
+      const span=(Date.parse(fact.end)-Date.parse(fact.start))/86400000;
+      if(fact.end>fact.filed||!(span>=76&&span<381))continue;
+      if(fact.end>q.records.at(-1).endDate||(fact.form==='10-K'&&fact.end>a.records.at(-1).endDate))
+        dates[fact.end]=(dates[fact.end]||0)+1;
+    }
+  }
+  return Object.values(dates).some(n=>n>=5);
+}
+for(const id of ids){
+  const a=A.companies[id],q=Q.companies[id];
+  validateCompany(a,id,'annual');validateCompany(q,id,'quarterly');
+  if(validate)continue;
+  if(init){statuses[id]={state:'baseline',lastSuccess:null};continue;}
+  try{
+    const source=await load(id==='tsm'?TWSE_URL:'https://data.sec.gov/api/xbrl/companyfacts/CIK'+a.cik+'.json');
+    const {annual,quarterly}=id==='tsm'?mergeTaiwan(a,q,source):mergeFacts(id,a,q,source);
+    if(id!=='tsm'&&(!Object.keys(source.facts['us-gaap']).length||lagging(source,annual,quarterly)))throw Error('Missing or pending financials');
+    validateCompany(annual,id,'annual',a);validateCompany(quarterly,id,'quarterly',q);
+    if(json(annual)!==json(a)||json(quarterly)!==json(q)){
+      A.companies[id]=annual;Q.companies[id]=quarterly;changed=true;
+    }
+    statuses[id]={state:'ok',lastSuccess:checkedAt};
+    console.log(id,quarterly.records.at(-1).id,annual.records.at(-1).fiscalYear);
+  }catch(e){
+    failed++;
+    statuses[id]={state:'retained',lastSuccess:previous.companies?.[id]?.lastSuccess||null};
+    console.error('::warning::'+id+' retained previous data: '+e.message);
+  }
+  await sleep(1100);
+}
+if(changed)A.snapshot=Q.snapshot=checkedAt.slice(0,10);
+const hashes={annual:sha(json(A)),quarterly:sha(json(Q))};
+if(validate){
+  if(previous.hashes.annual!==hashes.annual||previous.hashes.quarterly!==hashes.quarterly)throw Error('Data fingerprint mismatch');
+  console.log('Verified all annual and quarterly series');
+}else{
+  if(changed)await Promise.all([writeFile(af,json(A)),writeFile(qf,json(Q))]);
+  await writeFile(mf,json({schema:2,checkedAt,snapshot:A.snapshot,hashes,companies:statuses}));
+  if(failed)console.error('::warning::'+failed+' of 12 companies could not refresh');
+  if(failed===ids.length)process.exitCode=2;
+}

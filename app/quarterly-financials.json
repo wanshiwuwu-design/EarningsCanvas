@@ -1,6 +1,6 @@
 {
-  "snapshot": "2026-08-01",
-  "methodology": "SEC EDGAR Company Facts；10-Q/6-K 单季 GAAP/IFRS 主表。Q4 在无单季披露时由全年减前三季度推导；金额单位为各公司报告货币的十亿。",
+  "snapshot": "2026-12-20",
+  "methodology": "SEC 单季 10-Q、8-K 或年报差额，台积电采用本地合并报表。金额为报告币种的十亿。",
   "companies": {
     "msft": {
       "id": "msft",
@@ -8,39 +8,6 @@
       "ticker": "MSFT",
       "cik": "0000789019",
       "records": [
-        {
-          "id": "2022-q1",
-          "fiscalYear": 2022,
-          "quarter": 1,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2022-10-25",
-          "dataStatus": "reported",
-          "revenue": 45.317,
-          "grossProfit": 31.671,
-          "operatingIncome": 20.238,
-          "incomeTax": 0.019,
-          "netIncome": 20.505,
-          "accession": "0001564590-22-035087",
-          "filingCik": "789019",
-          "costRevenue": 13.646,
-          "operatingExpenses": 11.433,
-          "otherIncome": 0.286,
-          "expenses": [
-            {
-              "name": "研发",
-              "value": 5.599
-            },
-            {
-              "name": "销售与市场",
-              "value": 4.547
-            },
-            {
-              "name": "一般及行政",
-              "value": 1.287
-            }
-          ]
-        },
         {
           "id": "2022-q2",
           "fiscalYear": 2022,
@@ -667,6 +634,41 @@
               "value": 2.287
             }
           ]
+        },
+        {
+          "fiscalYear": 2027,
+          "endDate": "2026-09-30",
+          "filedDate": "2026-10-28",
+          "accession": "0001193125-26-436133",
+          "filingCik": "789019",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+          "revenue": 92.279,
+          "costRevenue": 29.72,
+          "grossProfit": 62.559,
+          "operatingIncome": 45.915,
+          "operatingExpenses": 16.644,
+          "incomeTax": 9.324,
+          "netIncome": 36.629,
+          "otherIncome": 0.038,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 9.047
+            },
+            {
+              "name": "销售及营销",
+              "value": 5.716
+            },
+            {
+              "name": "一般及行政",
+              "value": 1.881
+            }
+          ],
+          "quarter": 1,
+          "startDate": "2026-07-01",
+          "id": "2027-q1",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -676,64 +678,6 @@
       "ticker": "NVDA",
       "cik": "0001045810",
       "records": [
-        {
-          "id": "2022-q2",
-          "fiscalYear": 2022,
-          "quarter": 2,
-          "startDate": "2021-05-03",
-          "endDate": "2021-08-01",
-          "filedDate": "2022-08-31",
-          "dataStatus": "reported",
-          "revenue": 6.507,
-          "grossProfit": 4.215,
-          "operatingIncome": 2.444,
-          "incomeTax": 0.02,
-          "netIncome": 2.374,
-          "accession": "0001045810-22-000147",
-          "filingCik": "1045810",
-          "costRevenue": 2.292,
-          "operatingExpenses": 1.771,
-          "otherIncome": -0.05,
-          "expenses": [
-            {
-              "name": "研发",
-              "value": 1.245
-            },
-            {
-              "name": "销售、一般及行政",
-              "value": 0.526
-            }
-          ]
-        },
-        {
-          "id": "2022-q3",
-          "fiscalYear": 2022,
-          "quarter": 3,
-          "startDate": "2021-08-02",
-          "endDate": "2021-10-31",
-          "filedDate": "2022-11-18",
-          "dataStatus": "reported",
-          "revenue": 7.103,
-          "grossProfit": 4.631,
-          "operatingIncome": 2.671,
-          "incomeTax": 0.174,
-          "netIncome": 2.464,
-          "accession": "0001045810-22-000166",
-          "filingCik": "1045810",
-          "costRevenue": 2.472,
-          "operatingExpenses": 1.96,
-          "otherIncome": -0.033,
-          "expenses": [
-            {
-              "name": "研发",
-              "value": 1.403
-            },
-            {
-              "name": "销售、一般及行政",
-              "value": 0.557
-            }
-          ]
-        },
         {
           "id": "2022-q4",
           "fiscalYear": 2022,
@@ -1259,6 +1203,68 @@
               "value": 1.3
             }
           ]
+        },
+        {
+          "fiscalYear": 2027,
+          "endDate": "2026-07-26",
+          "filedDate": "2026-08-26",
+          "accession": "0001045810-26-000075",
+          "filingCik": "1045810",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+          "revenue": 96.221,
+          "costRevenue": 24.079,
+          "grossProfit": 72.142,
+          "operatingIncome": 63.734,
+          "operatingExpenses": 8.408,
+          "incomeTax": 11.819,
+          "netIncome": 59.688,
+          "otherIncome": 7.773,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 7.054
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 1.354
+            }
+          ],
+          "quarter": 2,
+          "startDate": "2026-04-27",
+          "id": "2027-q2",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2027,
+          "endDate": "2026-10-25",
+          "filedDate": "2026-12-09",
+          "accession": "0001045810-26-000101",
+          "filingCik": "1045810",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+          "revenue": 115.844,
+          "costRevenue": 29.168,
+          "grossProfit": 86.676,
+          "operatingIncome": 77.52,
+          "operatingExpenses": 9.156,
+          "incomeTax": 13.73,
+          "netIncome": 65.287,
+          "otherIncome": 1.497,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 7.454
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 1.702
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-07-27",
+          "id": "2027-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -1268,39 +1274,6 @@
       "ticker": "GOOGL",
       "cik": "0001652044",
       "records": [
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2022-10-26",
-          "dataStatus": "reported",
-          "revenue": 65.118,
-          "grossProfit": 37.497,
-          "operatingIncome": 21.031,
-          "incomeTax": 4.128,
-          "netIncome": 18.936,
-          "accession": "0001652044-22-000090",
-          "filingCik": "1652044",
-          "costRevenue": 27.621,
-          "operatingExpenses": 16.466,
-          "otherIncome": 2.033,
-          "expenses": [
-            {
-              "name": "研发",
-              "value": 7.694
-            },
-            {
-              "name": "销售与市场",
-              "value": 5.516
-            },
-            {
-              "name": "一般及行政",
-              "value": 3.256
-            }
-          ]
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -1927,6 +1900,41 @@
               "value": 6.461
             }
           ]
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-30",
+          "filedDate": "2026-10-29",
+          "accession": "0001652044-26-000084",
+          "filingCik": "1652044",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+          "revenue": 127.577,
+          "costRevenue": 51.419,
+          "grossProfit": 76.158,
+          "operatingIncome": 40.576,
+          "operatingExpenses": 35.582,
+          "incomeTax": 5.887,
+          "netIncome": 26.468,
+          "otherIncome": -8.221,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 20.64
+            },
+            {
+              "name": "销售及营销",
+              "value": 8.804
+            },
+            {
+              "name": "一般及行政",
+              "value": 6.138
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-07-01",
+          "id": "2026-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -1937,31 +1945,6 @@
       "cik": "0000320193",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q4",
-          "fiscalYear": 2021,
-          "quarter": 4,
-          "startDate": "2021-06-26",
-          "endDate": "2021-09-25",
-          "filedDate": "2021-10-29",
-          "revenue": 83.36,
-          "grossProfit": 35.174,
-          "operatingIncome": 23.786,
-          "incomeTax": 2.697,
-          "netIncome": 20.551,
-          "costRevenue": 48.186,
-          "operatingExpenses": 11.388,
-          "otherIncome": -0.538,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 11.388
-            }
-          ],
-          "accession": "0000320193-21-000105",
-          "filingCik": "320193",
-          "dataStatus": "derived-q4"
-        },
         {
           "id": "2022-q1",
           "fiscalYear": 2022,
@@ -2436,6 +2419,37 @@
           "accession": "0000320193-26-000020",
           "filingCik": "320193",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-26",
+          "filedDate": "2026-11-02",
+          "accession": "0000320193-26-000024",
+          "filingCik": "320193",
+          "form": "8-K",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm",
+          "revenue": 114.477,
+          "costRevenue": 59.657,
+          "grossProfit": 54.82,
+          "operatingIncome": 35.631,
+          "operatingExpenses": 19.189,
+          "incomeTax": 5.424,
+          "netIncome": 30.711,
+          "otherIncome": 0.504,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 11.73
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 7.459
+            }
+          ],
+          "quarter": 4,
+          "startDate": "2026-06-28",
+          "id": "2026-q4",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -2446,31 +2460,6 @@
       "cik": "0001018724",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2021-10-29",
-          "revenue": 110.812,
-          "grossProfit": 47.882,
-          "operatingIncome": 4.852,
-          "incomeTax": 1.155,
-          "netIncome": 3.156,
-          "costRevenue": 62.93,
-          "operatingExpenses": 43.03,
-          "otherIncome": -0.541,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 43.03
-            }
-          ],
-          "accession": "0001018724-21-000028",
-          "filingCik": "1018724",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -2945,6 +2934,49 @@
           "accession": "0001018724-26-000026",
           "filingCik": "1018724",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-30",
+          "filedDate": "2026-10-30",
+          "accession": "0001018724-26-000040",
+          "filingCik": "1018724",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+          "revenue": 201.944,
+          "costRevenue": 94.573,
+          "grossProfit": 107.371,
+          "operatingIncome": 28.076,
+          "operatingExpenses": 79.295,
+          "incomeTax": 6.18,
+          "netIncome": 20.685,
+          "otherIncome": -1.211,
+          "expenses": [
+            {
+              "name": "履约",
+              "value": 29.997
+            },
+            {
+              "name": "技术及基础设施",
+              "value": 34.814
+            },
+            {
+              "name": "销售及营销",
+              "value": 11.649
+            },
+            {
+              "name": "一般及行政",
+              "value": 2.701
+            },
+            {
+              "name": "其他运营",
+              "value": 0.134
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-07-01",
+          "id": "2026-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -2955,56 +2987,6 @@
       "cik": "0001326801",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q2",
-          "fiscalYear": 2021,
-          "quarter": 2,
-          "startDate": "2021-04-01",
-          "endDate": "2021-06-30",
-          "filedDate": "2021-07-29",
-          "revenue": 29.077,
-          "grossProfit": 23.678,
-          "operatingIncome": 12.367,
-          "incomeTax": 2.119,
-          "netIncome": 10.394,
-          "costRevenue": 5.399,
-          "operatingExpenses": 11.311,
-          "otherIncome": 0.146,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 11.311
-            }
-          ],
-          "accession": "0001326801-21-000049",
-          "filingCik": "1326801",
-          "dataStatus": "reported"
-        },
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2021-10-26",
-          "revenue": 29.01,
-          "grossProfit": 23.239,
-          "operatingIncome": 10.423,
-          "incomeTax": 1.371,
-          "netIncome": 9.194,
-          "costRevenue": 5.771,
-          "operatingExpenses": 12.816,
-          "otherIncome": 0.142,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 12.816
-            }
-          ],
-          "accession": "0001326801-21-000065",
-          "filingCik": "1326801",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -3454,6 +3436,76 @@
           "accession": "0001628280-26-028526",
           "filingCik": "1326801",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-06-30",
+          "filedDate": "2026-07-30",
+          "accession": "0001628280-26-050705",
+          "filingCik": "1326801",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050705/meta-20260630.htm",
+          "revenue": 60.801,
+          "costRevenue": 11.33,
+          "grossProfit": 49.471,
+          "operatingIncome": 18.775,
+          "operatingExpenses": 30.696,
+          "incomeTax": 2.908,
+          "netIncome": 15.848,
+          "otherIncome": -0.019,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 21.656
+            },
+            {
+              "name": "销售及营销",
+              "value": 3.431
+            },
+            {
+              "name": "一般及行政",
+              "value": 5.609
+            }
+          ],
+          "quarter": 2,
+          "startDate": "2026-04-01",
+          "id": "2026-q2",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-30",
+          "filedDate": "2026-10-22",
+          "accession": "0001628280-26-066773",
+          "filingCik": "1326801",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+          "revenue": 64.601,
+          "costRevenue": 13.369,
+          "grossProfit": 51.232,
+          "operatingIncome": 12.988,
+          "operatingExpenses": 38.244,
+          "incomeTax": 3.141,
+          "netIncome": 9.86,
+          "otherIncome": 0.013,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 20.054
+            },
+            {
+              "name": "销售及营销",
+              "value": 3.333
+            },
+            {
+              "name": "一般及行政",
+              "value": 14.857
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-07-01",
+          "id": "2026-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -3464,31 +3516,6 @@
       "cik": "0001318605",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2021-10-25",
-          "revenue": 13.757,
-          "grossProfit": 3.66,
-          "operatingIncome": 2.004,
-          "incomeTax": 0.223,
-          "netIncome": 1.618,
-          "costRevenue": 10.097,
-          "operatingExpenses": 1.656,
-          "otherIncome": -0.163,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 1.656
-            }
-          ],
-          "accession": "0000950170-21-002253",
-          "filingCik": "1318605",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -3963,6 +3990,37 @@
           "accession": "0001628280-26-049270",
           "filingCik": "1318605",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-30",
+          "filedDate": "2026-10-22",
+          "accession": "0001628280-26-066775",
+          "filingCik": "1318605",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm",
+          "revenue": 28.046,
+          "costRevenue": 22.552,
+          "grossProfit": 5.494,
+          "operatingIncome": 0.718,
+          "operatingExpenses": 4.776,
+          "incomeTax": 0.152,
+          "netIncome": 0.787,
+          "otherIncome": 0.221,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 2.761
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 2.015
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-07-01",
+          "id": "2026-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -3973,56 +4031,6 @@
       "cik": "0001046179",
       "currency": "TWD",
       "records": [
-        {
-          "id": "2021-q2",
-          "fiscalYear": 2021,
-          "quarter": 2,
-          "startDate": "2021-04-01",
-          "endDate": "2021-06-30",
-          "filedDate": "2021-06-30",
-          "revenue": 372.145,
-          "grossProfit": 186.234,
-          "operatingIncome": 145.667,
-          "incomeTax": 14.909,
-          "netIncome": 134.359,
-          "costRevenue": 185.911,
-          "operatingExpenses": 40.567,
-          "otherIncome": 3.601,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 40.567
-            }
-          ],
-          "accession": "",
-          "filingCik": "1046179",
-          "dataStatus": "reported"
-        },
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2021-09-30",
-          "revenue": 414.67,
-          "grossProfit": 212.849,
-          "operatingIncome": 171.004,
-          "incomeTax": 17.372,
-          "netIncome": 156.258,
-          "costRevenue": 201.821,
-          "operatingExpenses": 41.845,
-          "otherIncome": 2.627,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 41.845
-            }
-          ],
-          "accession": "",
-          "filingCik": "1046179",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -4449,28 +4457,114 @@
           "dataStatus": "reported"
         },
         {
-          "id": "2026-q1",
           "fiscalYear": 2026,
-          "quarter": 1,
-          "startDate": "2026-01-01",
           "endDate": "2026-03-31",
-          "filedDate": "2026-03-31",
-          "revenue": 1134.103,
-          "grossProfit": 751.295,
-          "operatingIncome": 658.966,
-          "incomeTax": 114.998,
-          "netIncome": 572.48,
-          "costRevenue": 382.808,
-          "operatingExpenses": 92.329,
-          "otherIncome": 28.512,
+          "filingCik": "1046179",
+          "filedDate": "2026-04-16",
+          "accession": "0001046179-26-000199",
+          "sourceUrl": "https://investor.tsmc.com/english/quarterly-results/2026/q1",
+          "sourceType": "tsmc-ir",
+          "twseYTD": [
+            1134103440,
+            751295421,
+            658966142,
+            687799687,
+            114998383,
+            572479752
+          ],
+          "revenue": 1134.10344,
+          "costRevenue": 382.808019,
+          "grossProfit": 751.295421,
+          "operatingExpenses": 92.329279,
           "expenses": [
             {
-              "name": "营业费用（主表勾稽）",
-              "value": 92.329
+              "name": "营业费用净额",
+              "value": 92.329279
             }
           ],
-          "accession": "",
+          "operatingIncome": 658.966142,
+          "pretaxIncome": 687.799687,
+          "incomeTax": 114.998383,
+          "noncontrollingIncome": 0.321552,
+          "netIncome": 572.479752,
+          "otherIncome": 28.511993,
+          "id": "2026-q1",
+          "quarter": 1,
+          "startDate": "2026-01-01",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-06-30",
           "filingCik": "1046179",
+          "filedDate": "2026-07-16",
+          "accession": "0001046179-26-000451",
+          "sourceUrl": "https://investor.tsmc.com/english/quarterly-results/2026/q2",
+          "sourceType": "tsmc-ir",
+          "twseYTD": [
+            2404483690,
+            1611606116,
+            1425568793,
+            1550229773,
+            270647546,
+            1279041690
+          ],
+          "revenue": 1270.38025,
+          "costRevenue": 410.069555,
+          "grossProfit": 860.310695,
+          "operatingExpenses": 93.708044,
+          "expenses": [
+            {
+              "name": "营业费用净额",
+              "value": 93.708044
+            }
+          ],
+          "operatingIncome": 766.602651,
+          "pretaxIncome": 862.430086,
+          "incomeTax": 155.649163,
+          "noncontrollingIncome": 0.218985,
+          "netIncome": 706.561938,
+          "otherIncome": 95.60845,
+          "id": "2026-q2",
+          "quarter": 2,
+          "startDate": "2026-04-01",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-30",
+          "filingCik": "1046179",
+          "filedDate": "2026-10-15",
+          "accession": "0001046179-26-000726",
+          "sourceUrl": "https://investor.tsmc.com/english/quarterly-results/2026/q3",
+          "sourceType": "tsmc-ir",
+          "twseYTD": [
+            3898726974,
+            2603984766,
+            2302013957,
+            2461268543,
+            418345489,
+            2042106112
+          ],
+          "revenue": 1494.243284,
+          "costRevenue": 501.864634,
+          "grossProfit": 992.37865,
+          "operatingExpenses": 115.933486,
+          "expenses": [
+            {
+              "name": "营业费用净额",
+              "value": 115.933486
+            }
+          ],
+          "operatingIncome": 876.445164,
+          "pretaxIncome": 911.03877,
+          "incomeTax": 147.697943,
+          "noncontrollingIncome": 0.276405,
+          "netIncome": 763.064422,
+          "otherIncome": 34.317201,
+          "id": "2026-q3",
+          "quarter": 3,
+          "startDate": "2026-07-01",
           "dataStatus": "reported"
         }
       ]
@@ -4482,56 +4576,6 @@
       "cik": "0001730168",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-05-03",
-          "endDate": "2021-08-01",
-          "filedDate": "2021-09-09",
-          "revenue": 6.778,
-          "grossProfit": 4.197,
-          "operatingIncome": 2.126,
-          "incomeTax": -0.15,
-          "netIncome": 1.876,
-          "costRevenue": 2.581,
-          "operatingExpenses": 2.071,
-          "otherIncome": -0.4,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 2.071
-            }
-          ],
-          "accession": "0001730168-21-000123",
-          "filingCik": "1730168",
-          "dataStatus": "reported"
-        },
-        {
-          "id": "2021-q4",
-          "fiscalYear": 2021,
-          "quarter": 4,
-          "startDate": "2021-08-01",
-          "endDate": "2021-10-31",
-          "filedDate": "2021-12-17",
-          "revenue": 7.407,
-          "grossProfit": 4.638,
-          "operatingIncome": 2.581,
-          "incomeTax": 0.18,
-          "netIncome": 1.989,
-          "costRevenue": 2.769,
-          "operatingExpenses": 2.057,
-          "otherIncome": -0.412,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 2.057
-            }
-          ],
-          "accession": "0001730168-21-000153",
-          "filingCik": "1730168",
-          "dataStatus": "derived-q4"
-        },
         {
           "id": "2022-q1",
           "fiscalYear": 2022,
@@ -4981,6 +5025,84 @@
           "accession": "0001730168-26-000054",
           "filingCik": "1730168",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-08-02",
+          "filedDate": "2026-09-10",
+          "accession": "0001730168-26-000080",
+          "filingCik": "1730168",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/avgo-20260802.htm",
+          "revenue": 29.591,
+          "costRevenue": 9.135,
+          "grossProfit": 20.456,
+          "operatingIncome": 15.955,
+          "operatingExpenses": 4.501,
+          "incomeTax": 2.187,
+          "netIncome": 13.088,
+          "otherIncome": -0.68,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 2.895
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 0.996
+            },
+            {
+              "name": "收购无形资产摊销",
+              "value": 0.507
+            },
+            {
+              "name": "重组及其他",
+              "value": 0.103
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-05-04",
+          "id": "2026-q3",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-11-01",
+          "filedDate": "2026-12-09",
+          "accession": "0001730168-26-000089",
+          "filingCik": "1730168",
+          "form": "8-K",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+          "revenue": 35.442,
+          "costRevenue": 11.457,
+          "grossProfit": 23.985,
+          "operatingIncome": 19.436,
+          "operatingExpenses": 4.549,
+          "incomeTax": 2.936,
+          "netIncome": 15.719,
+          "otherIncome": -0.781,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 2.971
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 1.023
+            },
+            {
+              "name": "收购无形资产摊销",
+              "value": 0.506
+            },
+            {
+              "name": "重组及其他",
+              "value": 0.049
+            }
+          ],
+          "quarter": 4,
+          "startDate": "2026-08-03",
+          "id": "2026-q4",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -4991,31 +5113,6 @@
       "cik": "0000050863",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-06-27",
-          "endDate": "2021-09-25",
-          "filedDate": "2021-10-22",
-          "revenue": 19.192,
-          "grossProfit": 10.746,
-          "operatingIncome": 5.227,
-          "incomeTax": 0.035,
-          "netIncome": 6.823,
-          "costRevenue": 8.446,
-          "operatingExpenses": 5.519,
-          "otherIncome": 1.631,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 5.519
-            }
-          ],
-          "accession": "0000050863-21-000038",
-          "filingCik": "50863",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -5490,6 +5587,41 @@
           "accession": "0000050863-26-000157",
           "filingCik": "50863",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-26",
+          "filedDate": "2026-10-30",
+          "accession": "0000050863-26-000191",
+          "filingCik": "50863",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/intc-20260926.htm",
+          "revenue": 16.513,
+          "costRevenue": 9.417,
+          "grossProfit": 7.096,
+          "operatingIncome": 2.522,
+          "operatingExpenses": 4.574,
+          "incomeTax": 0.462,
+          "netIncome": 3.32,
+          "otherIncome": 1.26,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 3.49
+            },
+            {
+              "name": "营销、一般及行政",
+              "value": 1.03
+            },
+            {
+              "name": "重组及其他",
+              "value": 0.054
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-06-28",
+          "id": "2026-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -5500,56 +5632,6 @@
       "cik": "0000002488",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q2",
-          "fiscalYear": 2021,
-          "quarter": 2,
-          "startDate": "2021-03-28",
-          "endDate": "2021-06-26",
-          "filedDate": "2021-07-28",
-          "revenue": 3.85,
-          "grossProfit": 1.83,
-          "operatingIncome": 0.831,
-          "incomeTax": 0.113,
-          "netIncome": 0.71,
-          "costRevenue": 2.02,
-          "operatingExpenses": 0.999,
-          "otherIncome": -0.008,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 0.999
-            }
-          ],
-          "accession": "0000002488-21-000116",
-          "filingCik": "2488",
-          "dataStatus": "reported"
-        },
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-06-27",
-          "endDate": "2021-09-25",
-          "filedDate": "2021-10-27",
-          "revenue": 4.313,
-          "grossProfit": 2.086,
-          "operatingIncome": 0.948,
-          "incomeTax": 0.082,
-          "netIncome": 0.923,
-          "costRevenue": 2.227,
-          "operatingExpenses": 1.138,
-          "otherIncome": 0.057,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 1.138
-            }
-          ],
-          "accession": "0000002488-21-000178",
-          "filingCik": "2488",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -5999,6 +6081,76 @@
           "accession": "0000002488-26-000076",
           "filingCik": "2488",
           "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-06-27",
+          "filedDate": "2026-08-05",
+          "accession": "0000002488-26-000123",
+          "filingCik": "2488",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/amd-20260627.htm",
+          "revenue": 11.536,
+          "costRevenue": 5.333,
+          "grossProfit": 6.203,
+          "operatingIncome": 1.99,
+          "operatingExpenses": 4.213,
+          "incomeTax": 0.252,
+          "netIncome": 2.297,
+          "otherIncome": 0.559,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 2.528
+            },
+            {
+              "name": "营销、一般及行政",
+              "value": 1.401
+            },
+            {
+              "name": "收购无形资产摊销",
+              "value": 0.284
+            }
+          ],
+          "quarter": 2,
+          "startDate": "2026-03-29",
+          "id": "2026-q2",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-26",
+          "filedDate": "2026-11-04",
+          "accession": "0000002488-26-000191",
+          "filingCik": "2488",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm",
+          "revenue": 13.377,
+          "costRevenue": 6.167,
+          "grossProfit": 7.21,
+          "operatingIncome": 2.832,
+          "operatingExpenses": 4.378,
+          "incomeTax": -0.555,
+          "netIncome": 2.428,
+          "otherIncome": -0.959,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 2.803
+            },
+            {
+              "name": "营销、一般及行政",
+              "value": 1.298
+            },
+            {
+              "name": "收购无形资产摊销",
+              "value": 0.277
+            }
+          ],
+          "quarter": 3,
+          "startDate": "2026-06-28",
+          "id": "2026-q3",
+          "dataStatus": "reported"
         }
       ]
     },
@@ -6009,56 +6161,6 @@
       "cik": "0001067983",
       "currency": "USD",
       "records": [
-        {
-          "id": "2021-q2",
-          "fiscalYear": 2021,
-          "quarter": 2,
-          "startDate": "2021-04-01",
-          "endDate": "2021-06-30",
-          "filedDate": "2021-08-09",
-          "revenue": 48.11,
-          "grossProfit": -12.824,
-          "operatingIncome": 35.721,
-          "incomeTax": 7.296,
-          "netIncome": 28.094,
-          "costRevenue": 60.934,
-          "operatingExpenses": -48.545,
-          "otherIncome": -0.331,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": -48.545
-            }
-          ],
-          "accession": "0001564590-21-042312",
-          "filingCik": "1067983",
-          "dataStatus": "reported"
-        },
-        {
-          "id": "2021-q3",
-          "fiscalYear": 2021,
-          "quarter": 3,
-          "startDate": "2021-07-01",
-          "endDate": "2021-09-30",
-          "filedDate": "2021-11-08",
-          "revenue": 49.014,
-          "grossProfit": -14.383,
-          "operatingIncome": 12.484,
-          "incomeTax": 1.84,
-          "netIncome": 10.344,
-          "costRevenue": 63.397,
-          "operatingExpenses": -26.867,
-          "otherIncome": -0.3,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": -26.867
-            }
-          ],
-          "accession": "0001564590-21-055032",
-          "filingCik": "1067983",
-          "dataStatus": "reported"
-        },
         {
           "id": "2021-q4",
           "fiscalYear": 2021,
@@ -6507,6 +6609,78 @@
           ],
           "accession": "0001193125-26-202243",
           "filingCik": "1067983",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-06-30",
+          "filedDate": "2026-08-10",
+          "accession": "0001193125-26-341032",
+          "filingCik": "1067983",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526341032/brka-20260630.htm",
+          "revenue": 70.115,
+          "costRevenue": 86.07,
+          "grossProfit": -15.955,
+          "operatingIncome": 32.063,
+          "operatingExpenses": -48.018,
+          "incomeTax": 6.291,
+          "netIncome": 25.667,
+          "otherIncome": -0.105,
+          "expenses": [
+            {
+              "name": "合同外收入抵减",
+              "value": -31.693
+            },
+            {
+              "name": "投资收益抵减",
+              "value": -16.077
+            },
+            {
+              "name": "权益法收益抵减",
+              "value": -0.248
+            }
+          ],
+          "pretaxIncome": 32.063,
+          "quarter": 2,
+          "startDate": "2026-04-01",
+          "id": "2026-q2",
+          "dataStatus": "reported"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-30",
+          "filedDate": "2026-11-09",
+          "accession": "0001193125-26-452412",
+          "filingCik": "1067983",
+          "form": "10-Q",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm",
+          "revenue": 74.322,
+          "costRevenue": 91.426,
+          "grossProfit": -17.104,
+          "operatingIncome": 27.146,
+          "operatingExpenses": -44.25,
+          "incomeTax": 4.96,
+          "netIncome": 22.112,
+          "otherIncome": -0.074,
+          "expenses": [
+            {
+              "name": "合同外收入抵减",
+              "value": -31.325
+            },
+            {
+              "name": "投资收益抵减",
+              "value": -11.946
+            },
+            {
+              "name": "权益法收益抵减",
+              "value": -0.979
+            }
+          ],
+          "pretaxIncome": 27.146,
+          "quarter": 3,
+          "startDate": "2026-07-01",
+          "id": "2026-q3",
           "dataStatus": "reported"
         }
       ]

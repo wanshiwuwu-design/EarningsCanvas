@@ -1,6 +1,6 @@
 {
-  "snapshot": "2026-08-01",
-  "methodology": "SEC EDGAR Company Facts；10-K/20-F 年度 GAAP/IFRS 主表。成本、营业费用与营业外项目按主表勾稽推导；金额单位为各公司报告货币的十亿。",
+  "snapshot": "2026-12-20",
+  "methodology": "SEC 10-K 与台积电本地合并报表。金额为报告币种的十亿，营业外及归属调整含少数股东等因素。",
   "companies": {
     "msft": {
       "id": "msft",
@@ -1327,27 +1327,6 @@
       "currency": "USD",
       "records": [
         {
-          "fiscalYear": 2011,
-          "endDate": "2011-09-24",
-          "filedDate": "2011-10-26",
-          "revenue": 108.249,
-          "grossProfit": 43.818,
-          "operatingIncome": 33.79,
-          "incomeTax": 8.283,
-          "netIncome": 25.922,
-          "costRevenue": 64.431,
-          "operatingExpenses": 10.028,
-          "otherIncome": 0.415,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 10.028
-            }
-          ],
-          "accession": "0001193125-11-282113",
-          "filingCik": "320193"
-        },
-        {
           "fiscalYear": 2012,
           "endDate": "2012-09-29",
           "filedDate": "2012-10-31",
@@ -1640,6 +1619,33 @@
           ],
           "accession": "0000320193-25-000079",
           "filingCik": "320193"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-09-26",
+          "filedDate": "2026-11-03",
+          "accession": "0000320193-26-000026",
+          "filingCik": "320193",
+          "form": "10-K",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+          "revenue": 478.834,
+          "costRevenue": 245.232,
+          "grossProfit": 233.602,
+          "operatingIncome": 158.063,
+          "operatingExpenses": 75.539,
+          "incomeTax": 27.062,
+          "netIncome": 132.175,
+          "otherIncome": 1.174,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 45.765
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 29.774
+            }
+          ]
         }
       ]
     },
@@ -1975,7 +1981,7 @@
       "currency": "USD",
       "records": [
         {
-          "fiscalYear": 2012,
+          "fiscalYear": 2011,
           "endDate": "2011-12-31",
           "filedDate": "2013-02-01",
           "revenue": 3.711,
@@ -2905,7 +2911,7 @@
       "currency": "USD",
       "records": [
         {
-          "fiscalYear": 2016,
+          "fiscalYear": 2014,
           "endDate": "2014-11-02",
           "filedDate": "2016-12-23",
           "revenue": 4.269,
@@ -2948,27 +2954,6 @@
         },
         {
           "fiscalYear": 2016,
-          "endDate": "2015-11-01",
-          "filedDate": "2016-12-23",
-          "revenue": 6.824,
-          "grossProfit": 3.553,
-          "operatingIncome": 1.632,
-          "incomeTax": 0.076,
-          "netIncome": 1.364,
-          "costRevenue": 3.271,
-          "operatingExpenses": 1.921,
-          "otherIncome": -0.192,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 1.921
-            }
-          ],
-          "accession": "0001649338-16-000151",
-          "filingCik": "1649338"
-        },
-        {
-          "fiscalYear": 2016,
           "endDate": "2016-10-30",
           "filedDate": "2016-12-23",
           "revenue": 13.24,
@@ -2987,27 +2972,6 @@
           ],
           "accession": "0001649338-16-000151",
           "filingCik": "1649338"
-        },
-        {
-          "fiscalYear": 2018,
-          "endDate": "2016-10-30",
-          "filedDate": "2018-12-21",
-          "revenue": 13.24,
-          "grossProfit": 5.94,
-          "operatingIncome": -0.409,
-          "incomeTax": 0.642,
-          "netIncome": -1.739,
-          "costRevenue": 7.3,
-          "operatingExpenses": 6.349,
-          "otherIncome": -0.688,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 6.349
-            }
-          ],
-          "accession": "0001730168-18-000084",
-          "filingCik": "1730168"
         },
         {
           "fiscalYear": 2017,
@@ -3029,27 +2993,6 @@
           ],
           "accession": "0001649338-17-000158",
           "filingCik": "1649338"
-        },
-        {
-          "fiscalYear": 2018,
-          "endDate": "2017-10-29",
-          "filedDate": "2018-12-21",
-          "revenue": 17.636,
-          "grossProfit": 8.509,
-          "operatingIncome": 2.383,
-          "incomeTax": 0.035,
-          "netIncome": 1.692,
-          "costRevenue": 9.127,
-          "operatingExpenses": 6.126,
-          "otherIncome": -0.656,
-          "expenses": [
-            {
-              "name": "营业费用（主表勾稽）",
-              "value": 6.126
-            }
-          ],
-          "accession": "0001730168-18-000084",
-          "filingCik": "1730168"
         },
         {
           "fiscalYear": 2018,
@@ -3218,6 +3161,41 @@
           ],
           "accession": "0001730168-25-000121",
           "filingCik": "1730168"
+        },
+        {
+          "fiscalYear": 2026,
+          "endDate": "2026-11-01",
+          "filedDate": "2026-12-16",
+          "accession": "0001730168-26-000094",
+          "filingCik": "1730168",
+          "form": "10-K",
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+          "revenue": 106.531,
+          "costRevenue": 33.518,
+          "grossProfit": 73.013,
+          "operatingIncome": 54.742,
+          "operatingExpenses": 18.271,
+          "incomeTax": 6.789,
+          "netIncome": 45.466,
+          "otherIncome": -2.487,
+          "expenses": [
+            {
+              "name": "研发",
+              "value": 11.826
+            },
+            {
+              "name": "销售、一般及行政",
+              "value": 4.093
+            },
+            {
+              "name": "收购无形资产摊销",
+              "value": 2.026
+            },
+            {
+              "name": "重组及其他",
+              "value": 0.326
+            }
+          ]
         }
       ]
     },
