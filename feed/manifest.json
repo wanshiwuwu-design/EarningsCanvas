@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "checkedAt": null,
+  "checkedAt": "2026-12-20T02:46:29.416Z",
   "snapshot": "2026-12-20",
   "hashes": {
     "annual": "e1dccb064c15307ad3f1b1a157ed9818bca1fe005f4ee29aacf5b408b8c98e53",
@@ -8,51 +8,51 @@
   },
   "companies": {
     "msft": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "nvda": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "goog": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "aapl": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "amzn": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "meta": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "tsla": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "tsm": {
-      "state": "baseline",
-      "lastSuccess": null
+      "state": "ok",
+      "lastSuccess": "2026-12-20T02:46:29.416Z"
     },
     "avgo": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "intc": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "amd": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     },
     "brk": {
-      "state": "baseline",
+      "state": "retained",
       "lastSuccess": null
     }
   }
