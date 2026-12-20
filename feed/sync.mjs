@@ -1,3 +1,6 @@
+import {execFileSync} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -18,14 +21,29 @@ const statuses={};
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const json=o=>JSON.stringify(o,null,2)+'\n';
 let changed=false,failed=0;
+const ua=process.env.SEC_USER_AGENT||'EarningsCanvas 264084991+wanshiwuwu-design@users.noreply.github.com (https://github.com/wanshiwuwu-design/EarningsCanvas/issues)';
+let bulkDir,bulkError;
+async function financials(cik){
+  if(!bulkDir){
+    try{return await load('https://data.sec.gov/api/xbrl/companyfacts/CIK'+cik+'.json');}
+    catch(e){
+      console.log('SEC primary source: '+e.message+'; trying official nightly archive');
+      bulkDir=await mkdtemp(tmpdir()+'/earnings-bulk-');
+      try{execFileSync('python3',['feed/bulk.py'],{timeout:360000,stdio:'inherit',env:{PATH:process.env.PATH,BULK_DIR:bulkDir,SEC_USER_AGENT:ua}});}
+      catch{bulkError=true;}
+    }
+  }
+  if(bulkError)throw Error('SEC archive unavailable');
+  return read(bulkDir+'/CIK'+cik+'.json');
+}
 async function load(url){
   for(let i=0;i<3;i++){
     if(i)await sleep(i*6000);
     try{
-      const res=await fetch(url,{headers:{'User-Agent':process.env.SEC_USER_AGENT||'EarningsCanvas/2.0 (+https://github.com/wanshiwuwu-design/EarningsCanvas/issues)','Accept':'application/json'},signal:AbortSignal.timeout(24000)});
+      const res=await fetch(url,{headers:{'User-Agent':ua,'Accept':'application/json'},signal:AbortSignal.timeout(24000)});
       if(!res.ok)throw Error('HTTP '+res.status);
       return await res.json();
-    }catch(e){if(i===2)throw e;}
+    }catch(e){if(i===2||e.message==='HTTP 403')throw e;}
   }
 }
 // Flag a newer filed period even when XBRL tags change and the parser skips it.
@@ -48,7 +66,7 @@ for(const id of ids){
   if(validate)continue;
   if(init){statuses[id]={state:'baseline',lastSuccess:null};continue;}
   try{
-    const source=await load(id==='tsm'?TWSE_URL:'https://data.sec.gov/api/xbrl/companyfacts/CIK'+a.cik+'.json');
+    const source=id==='tsm'?await load(TWSE_URL):await financials(a.cik);
     const {annual,quarterly}=id==='tsm'?mergeTaiwan(a,q,source):mergeFacts(id,a,q,source);
     if(id!=='tsm'&&(!Object.keys(source.facts['us-gaap']).length||lagging(source,annual,quarterly)))throw Error('Missing or pending financials');
     validateCompany(annual,id,'annual',a);validateCompany(quarterly,id,'quarterly',q);
@@ -62,8 +80,9 @@ for(const id of ids){
     statuses[id]={state:'retained',lastSuccess:previous.companies?.[id]?.lastSuccess||null};
     console.error('::warning::'+id+' retained previous data: '+e.message);
   }
-  await sleep(1100);
+  if(!bulkDir)await sleep(1100);
 }
+if(bulkDir)await rm(bulkDir,{recursive:true,force:true});
 if(changed)A.snapshot=Q.snapshot=checkedAt.slice(0,10);
 const hashes={annual:sha(json(A)),quarterly:sha(json(Q))};
 if(validate){
