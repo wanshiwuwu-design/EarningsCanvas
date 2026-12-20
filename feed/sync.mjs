@@ -1,3 +1,4 @@
+import {applyReleases} from './official.mjs';
 import {comparePublicRelease} from './secondary.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdtemp,rm} from 'node:fs/promises';
@@ -14,6 +15,8 @@ const read=async f=>JSON.parse(await readFile(f,'utf8'));
 const [A,Q]=await Promise.all([read(af),read(qf)]);
 const ids=Object.keys(Q.companies);
 if(ids.length!==12||Object.keys(A.companies).length!==12)throw Error('Incomplete baseline');
+const queue=await read(new URL('./official.json',import.meta.url));
+if(queue.rows.some(r=>!Array.isArray(r)||!ids.includes(r[0])))throw Error('Invalid release ID');
 const init=process.argv.includes('--baseline');
 const validate=process.argv.includes('--check');
 const previous=init?{}:await read(mf);
@@ -62,10 +65,17 @@ function lagging(facts,a,q){
   return Object.values(dates).some(n=>n>=5);
 }
 for(const id of ids){
-  const a=A.companies[id],q=Q.companies[id];
+  let a=A.companies[id],q=Q.companies[id];
   validateCompany(a,id,'annual');validateCompany(q,id,'quarterly');
   if(validate)continue;
   if(init){statuses[id]={state:'baseline',lastSuccess:null};continue;}
+  const official=applyReleases(id,a,q,queue.rows);
+  const imported=official.annual.records.at(-1).endDate!==a.records.at(-1).endDate||official.quarterly.records.at(-1).endDate!==q.records.at(-1).endDate;
+  if(imported){
+    a=A.companies[id]=official.annual;q=Q.companies[id]=official.quarterly;
+    console.log('Verified release imported:',id,q.records.at(-1).id,a.records.at(-1).fiscalYear);
+    changed=true;
+  }
   try{
     const source=id==='tsm'?await load(TWSE_URL):await financials(a.cik);
     const {annual,quarterly}=id==='tsm'?mergeTaiwan(a,q,source):mergeFacts(id,a,q,source);
@@ -77,6 +87,10 @@ for(const id of ids){
     statuses[id]={state:'ok',lastSuccess:checkedAt};
     console.log(id,quarterly.records.at(-1).id,annual.records.at(-1).fiscalYear);
   }catch(e){
+    if(imported){
+      statuses[id]={state:'official',lastSuccess:checkedAt};
+      continue;
+    }
     if(id!=='tsm'&&bulkError){
       try{
         await sleep(1600);

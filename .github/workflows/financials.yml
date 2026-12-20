@@ -9,6 +9,7 @@ on:
       - '.github/workflows/financials.yml'
       - 'feed/*.mjs'
       - 'feed/*.py'
+      - 'feed/official.json'
 permissions:
   contents: write
 concurrency:

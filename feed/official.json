@@ -1,0 +1,5 @@
+{
+  "usage": "仅追加公司投资者关系或 SEC 公开披露的完整 GAAP 行。每条为数组，按 columns 顺序，所有金额为百万美元，十亿新台币数据另由 TWSE 处理。quarter=0 表示全年，1-4 表示单季。末两项为原始申报文件链接和表类型。不要填预测、YTD 或经调整数据。不要删除已有行。已存在的财期会跳过。同公司按财期排序，不可跳季。来源必须是 www.sec.gov/Archives/edgar/data/{去前导零CIK}/{去连字符accession}/ 的原始申报链接。费用对象例如 {研发:123,销售及管理:456}，加总=营收-成本-营业利润。伯克希尔用合同营收、全公司总成本、合并税前利润、所得税、归母净利润，费用对象填合同外收入、投资与权益法收益等抵减金额，使其合计=合同营收-总成本-合并税前利润。推送此文件后核对 Actions 和 app/quarterly-financials.json、app/annual-financials.json 最新记录。台积电仅用本地 IFRS 和台湾证交所，若 TWSE 延迟请报告。",
+  "columns": ["id","fiscalYear","quarter","startDate","endDate","filedDate","accession","revenue","costRevenue","operatingIncome","incomeTax","netIncome","expenses","sourceUrl","form"],
+  "rows": []
+}
