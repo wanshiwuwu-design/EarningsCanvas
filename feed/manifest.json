@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "checkedAt": "2026-12-30T06:53:13.711Z",
+  "checkedAt": "2026-12-30T19:45:16.967Z",
   "snapshot": "2026-12-20",
   "hashes": {
     "annual": "e1dccb064c15307ad3f1b1a157ed9818bca1fe005f4ee29aacf5b408b8c98e53",
@@ -9,51 +9,51 @@
   "companies": {
     "msft": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "nvda": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "goog": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "aapl": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "amzn": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "meta": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "tsla": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "tsm": {
       "state": "ok",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "avgo": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "intc": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "amd": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     },
     "brk": {
       "state": "crosscheck",
-      "lastSuccess": "2026-12-30T06:53:13.711Z"
+      "lastSuccess": "2026-12-30T19:45:16.967Z"
     }
   }
 }
